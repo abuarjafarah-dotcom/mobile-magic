@@ -85,6 +85,9 @@ const MathBowling = lazyReload(() =>
 const NooraniWorld = lazyReload(() =>
   import("@/components/noorani/NooraniWorld").then((m) => ({ default: m.NooraniWorld })),
 );
+const KalamYalla = lazyReload(() =>
+  import("@/components/kalam/KalamYalla").then((m) => ({ default: m.KalamYalla })),
+);
 import { GameButton } from "@/components/game/GameButton";
 import { surahs, type SurahData } from "@/data/surahs";
 import { juz29Surahs } from "@/data/surahsJuz29";
@@ -239,6 +242,7 @@ type Screen =
   | "golden"
   | "play"
   | "noorani"
+  | "kalam"
   | "hbl"
   | "library"
   | "neighborhood";
@@ -637,6 +641,10 @@ function MathAdventure() {
               setScreen("noorani");
               return;
             }
+            if (v === "kalam") {
+              setScreen("kalam");
+              return;
+            }
             setAwView(v);
             setScreen("aw");
           }}
@@ -737,6 +745,11 @@ function MathAdventure() {
       {screen === "noorani" && (
         <Suspense fallback={null}>
           <NooraniWorld onExit={goHome} />
+        </Suspense>
+      )}
+      {screen === "kalam" && (
+        <Suspense fallback={null}>
+          <KalamYalla onExit={goHome} />
         </Suspense>
       )}
       {screen === "lw" && (
@@ -1210,6 +1223,17 @@ function HomeScreen({
               حَدِيقَةُ النُّور
             </span>
             <span className="text-sm font-bold opacity-80">Noorani Qaida • القاعدة النورانية</span>
+          </GameButton>
+          <GameButton
+            tone="sky"
+            className="mb-4 flex min-h-28 w-full flex-col items-center justify-center gap-1 rounded-3xl p-4"
+            onClick={() => onOpenArabicWorld("kalam")}
+          >
+            <span className="text-4xl">💬 🗣️ 🧩</span>
+            <span lang="ar" dir="rtl" className="font-arabic text-3xl font-black">
+              كلام يلا
+            </span>
+            <span className="text-sm font-bold opacity-80">Kalam Yalla • Talk, listen, say it</span>
           </GameButton>
           <GameButton
             tone="berry"
