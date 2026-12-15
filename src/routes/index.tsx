@@ -648,7 +648,7 @@ function MathAdventure() {
       )}
       {screen === "kitchen" && (
         <Suspense fallback={null}>
-          <PalestinianKitchen onExit={() => setScreen("picker")} />
+          <PalestinianKitchen onExit={() => setScreen("picker")} onStars={addBonusStars} />
         </Suspense>
       )}
       {screen === "sci" && (

@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ArrowLeft, RotateCcw, Volume2, VolumeX } from "lucide-react";
 import { GameButton } from "@/components/game/GameButton";
 import bg from "@/assets/kitchen/kitchen-bg.jpg.asset.json";
@@ -7,11 +7,20 @@ import { kitchenPic } from "@/data/kitchen";
 import { CookingStage, sayLine, type Lang } from "@/components/kitchen/CookingStage";
 import { replayVoice, stopVoice } from "@/lib/voice";
 import { replayClips } from "@/lib/kitchenClips";
+import { getActiveChild } from "@/lib/childProfiles";
+
+const FIRST_DISH_STARS = 3;
 
 const KEY = "kitchen-world-v1";
 type Saved = { cooked?: string[]; lang?: Lang; muted?: boolean; seen?: string[] };
 
-export function PalestinianKitchen({ onExit }: { onExit: () => void }) {
+export function PalestinianKitchen({
+  onExit,
+  onStars,
+}: {
+  onExit: () => void;
+  onStars?: (n: number) => void;
+}) {
   const [open, setOpen] = useState<Recipe | null>(null);
   const [run, setRun] = useState(0);
   const [cooked, setCooked] = useState<string[]>([]);
@@ -36,18 +45,35 @@ export function PalestinianKitchen({ onExit }: { onExit: () => void }) {
       /* ignore */
     }
   };
-  const markCooked = (id: string) =>
-    setCooked((c) => {
-      const n = c.includes(id) ? c : [...c, id];
-      save({ cooked: n });
-      return n;
-    });
+  const markCooked = (id: string) => {
+    if (cooked.includes(id)) return;
+    const n = [...cooked, id];
+    setCooked(n);
+    save({ cooked: n });
+    // The first time a dish is finished it pays stars he can spend in the shop.
+    onStars?.(FIRST_DISH_STARS);
+  };
   const pick = (r: Recipe) => {
     stopVoice();
     setOpen(r);
     setRun((x) => x + 1);
   };
   const ar = lang === "ar";
+  const child = getActiveChild();
+  const kid = child === "hamad" || child === "talal" ? child : null;
+  const greeted = useRef(false);
+  useEffect(() => {
+    if (open || greeted.current || muted) return;
+    greeted.current = true;
+    const t = window.setTimeout(() => {
+      void sayLine(
+        { ar: "يلا نطبخ", en: "What shall we cook today?", v: ["yalla-natbukh", "jahzin"] },
+        lang,
+        muted,
+      );
+    }, 600);
+    return () => window.clearTimeout(t);
+  }, [open, lang, muted]);
 
   return (
     <section
@@ -138,11 +164,13 @@ export function PalestinianKitchen({ onExit }: { onExit: () => void }) {
       ) : (
         <div className="relative z-10 mx-auto flex w-full max-w-4xl flex-1 flex-col px-4 pb-6">
           <div className="mt-3 flex items-end justify-center gap-2">
-            <img
-              src={kart("cast/hamad-idle")}
-              alt=""
-              className="k-breathe h-32 object-contain -scale-x-100"
-            />
+            {kid && (
+              <img
+                src={kart(`cast/${kid}-idle`)}
+                alt=""
+                className="k-breathe h-28 object-contain -scale-x-100"
+              />
+            )}
             <button
               type="button"
               onClick={() =>
@@ -161,9 +189,9 @@ export function PalestinianKitchen({ onExit }: { onExit: () => void }) {
               {ar ? "ماذا نَطْبُخُ الْيَوْم؟" : "What shall we cook?"}
             </button>
             <img
-              src={kart("cast/talal-idle")}
-              alt=""
-              className="k-breathe h-32 object-contain"
+              src={kart("cast/teta-idle")}
+              alt="Teta"
+              className="k-breathe h-40 object-contain"
               style={{ animationDelay: "1s" }}
             />
           </div>
