@@ -50,6 +50,9 @@ const ArabicPlayWorld = lazyReload(() =>
 const WuduSalahWorld = lazyReload(() =>
   import("@/components/explorer/WuduSalah").then((m) => ({ default: m.WuduSalahWorld })),
 );
+const StarShop = lazyReload(() =>
+  import("@/components/shop/StarShop").then((m) => ({ default: m.StarShop })),
+);
 const HumanBiologyWorld = lazyReload(() =>
   import("@/components/humanBiology/HumanBiologyLab").then((m) => ({
     default: m.HumanBiologyWorld,
@@ -265,6 +268,7 @@ type Screen =
   | "play"
   | "noorani"
   | "hbl"
+  | "shop"
   | "library"
   | "neighborhood";
 type GameMode = "multiplication" | "addition";
@@ -615,6 +619,7 @@ function MathAdventure() {
           onStartWs={() => setScreen("ws")}
           onStartPlay={() => setScreen("play")}
           onStartHbl={() => setScreen("hbl")}
+          onStartShop={() => setScreen("shop")}
           onStartLibrary={() => setScreen("library")}
           onStartNeighborhood={() => setScreen("neighborhood")}
         />
@@ -649,6 +654,11 @@ function MathAdventure() {
       {screen === "sci" && (
         <Suspense fallback={null}>
           <ScienceWorld onExit={() => setScreen("picker")} />
+        </Suspense>
+      )}
+      {screen === "shop" && (
+        <Suspense fallback={null}>
+          <StarShop earned={stats.stars} onExit={() => setScreen("picker")} />
         </Suspense>
       )}
       {screen === "hbl" && (
@@ -941,6 +951,7 @@ function GamePicker({
   onStartWs,
   onStartPlay,
   onStartHbl,
+  onStartShop,
   onStartLibrary,
   onStartNeighborhood,
 }: {
@@ -951,6 +962,7 @@ function GamePicker({
   onStartWs: () => void;
   onStartPlay: () => void;
   onStartHbl: () => void;
+  onStartShop: () => void;
   stats: Stats;
   activeChild: ChildId | null;
   todayPath: ReactNode;
@@ -998,6 +1010,13 @@ function GamePicker({
       ),
       tone: "sun",
       action: () => onOpenCategory("arabic"),
+    },
+    {
+      label: "Star Shop",
+      detail: "دكان النجوم · spend your stars",
+      icon: <span className="text-4xl leading-none">⭐</span>,
+      tone: "sun",
+      action: onStartShop,
     },
     {
       label: "Human Biology Lab",
@@ -1169,6 +1188,7 @@ function GamePicker({
 
 // Arabic names the home tiles say aloud.
 const TILE_ARABIC: Record<string, string> = {
+  "Star Shop": "دكان النجوم",
   Math: "الرياضيات",
   "Qur’an": "القرآن الكريم",
   Geography: "الجغرافيا",

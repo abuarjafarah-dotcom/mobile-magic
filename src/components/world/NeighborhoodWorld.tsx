@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { findPath } from "@/lib/worldPath";
 import { getActiveChild } from "@/lib/childProfiles";
+import { wornEmoji } from "@/lib/starShop";
 import { ArrowLeft, ChevronDown, ChevronLeft, ChevronRight, ChevronUp } from "lucide-react";
 import mapUrl from "@/assets/world/neighborhood.webp";
 import mosqueIcon from "@/assets/salah/mosque-icon.webp";
@@ -467,23 +468,40 @@ function WorldStage({
             const frames = FRAMES[character][player.pose];
             const src = frames[player.frame % frames.length];
             const flip = player.pose === "side" && player.facing < 0 ? -1 : 1;
+            const hat = wornEmoji();
             return (
-              <img
-                src={src}
-                alt={NAMES[character]}
-                draggable={false}
-                className="pointer-events-none absolute"
-                style={{
-                  left: `${player.x * 100}%`,
-                  top: `${player.y * 100}%`,
-                  height: sceneH * CHAR_HEIGHT,
-                  width: "auto",
-                  transform: `translate(-50%, -100%) scaleX(${flip})`,
-                  animation:
-                    reduced || player.moving ? undefined : "nw-idle 2.6s ease-in-out infinite",
-                  filter: "drop-shadow(0 4px 4px rgba(0,0,0,0.2))",
-                }}
-              />
+              <>
+                {hat && (
+                  <span
+                    aria-hidden
+                    className="pointer-events-none absolute leading-none"
+                    style={{
+                      left: `${player.x * 100}%`,
+                      top: `${player.y * 100}%`,
+                      fontSize: sceneH * CHAR_HEIGHT * 0.38,
+                      transform: `translate(-50%, -${(sceneH * CHAR_HEIGHT * 0.93).toFixed(0)}px)`,
+                    }}
+                  >
+                    {hat}
+                  </span>
+                )}
+                <img
+                  src={src}
+                  alt={NAMES[character]}
+                  draggable={false}
+                  className="pointer-events-none absolute"
+                  style={{
+                    left: `${player.x * 100}%`,
+                    top: `${player.y * 100}%`,
+                    height: sceneH * CHAR_HEIGHT,
+                    width: "auto",
+                    transform: `translate(-50%, -100%) scaleX(${flip})`,
+                    animation:
+                      reduced || player.moving ? undefined : "nw-idle 2.6s ease-in-out infinite",
+                    filter: "drop-shadow(0 4px 4px rgba(0,0,0,0.2))",
+                  }}
+                />
+              </>
             );
           })()}
         </div>
