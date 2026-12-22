@@ -1011,3 +1011,17 @@
   .mm-confetti, .mm-burst i { display: none; }
   .mm-party-kid, .mm-jar-full, .mm-party-card, .mm-party-star, .mm-burst b { animation: none; opacity: 1; }
 }
+
+/* ── Teta, the home guide ── */
+.mm-teta { display: flex; align-items: flex-end; gap: 0.25rem; margin: 0 0 -0.5rem; }
+.mm-teta-btn { flex: none; padding: 0; border: 0; background: none; cursor: pointer; touch-action: manipulation; }
+.mm-teta-btn:focus-visible { outline: 4px solid var(--primary); outline-offset: 2px; border-radius: 1rem; }
+.mm-teta-img { height: 7rem; width: auto; filter: drop-shadow(3px 3px 0 rgb(0 0 0 / 0.25)); transform-origin: bottom center; }
+.mm-teta-breathe { animation: mm-teta-breathe 3s ease-in-out infinite; }
+.mm-teta-hop { animation: mm-kid-bounce 0.45s ease-in-out 3 alternate; }
+@keyframes mm-teta-breathe { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.03, 0.98); } }
+.mm-teta-bubble { position: relative; display: inline-flex; min-width: 0; flex-shrink: 1; align-items: center; gap: 0.5rem; margin-bottom: 3.5rem; padding: 0.5rem 0.75rem; border: 3px solid var(--ink); border-radius: 1.25rem; background: var(--card); color: var(--ink); box-shadow: 3px 3px 0 var(--ink); }
+.mm-teta-bubble::before { content: ""; position: absolute; left: -11px; bottom: 10px; width: 16px; height: 16px; background: var(--card); border-left: 3px solid var(--ink); border-bottom: 3px solid var(--ink); transform: rotate(45deg); }
+@media (min-width: 640px) { .mm-teta-img { height: 8.5rem; } }
+@media (min-width: 960px) { .mm-teta-img { height: 10rem; } }
+@media (prefers-reduced-motion: reduce) { .mm-teta-breathe, .mm-teta-hop { animation: none; } }

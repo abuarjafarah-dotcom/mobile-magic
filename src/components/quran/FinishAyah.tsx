@@ -1,3 +1,4 @@
+import { celebrate, sparkle } from "@/lib/rewards";
 import { useEffect, useMemo, useState } from "react";
 import { Check, ChevronRight, Ear, Eye, Mic, RotateCcw, Volume2 } from "lucide-react";
 import { GameButton } from "@/components/game/GameButton";
@@ -191,6 +192,7 @@ export function FinishAyah({
           if (index + 1 >= total) {
             markLevel(level);
             setFinished(true);
+            celebrate({ game: "finish-ayah", stars: 3 });
           } else setIndex(index + 1);
         }}
       />
@@ -252,6 +254,7 @@ function AyahRound({
   const complete = () => {
     setSolved(true);
     onComplete();
+    sparkle();
     if (level !== 4) {
       // Let the reciter finish the ayah from the chosen word onward.
       play(verse.audio, { from: (d) => wordStart(verse, tokens, wordIdx, target, d) });

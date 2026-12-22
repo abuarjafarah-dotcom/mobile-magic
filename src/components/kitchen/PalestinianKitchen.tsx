@@ -1,3 +1,4 @@
+import { celebrate } from "@/lib/rewards";
 import { useEffect, useRef, useState } from "react";
 import { ArrowLeft, RotateCcw, Volume2, VolumeX } from "lucide-react";
 import { GameButton } from "@/components/game/GameButton";
@@ -16,7 +17,6 @@ type Saved = { cooked?: string[]; lang?: Lang; muted?: boolean; seen?: string[] 
 
 export function PalestinianKitchen({
   onExit,
-  onStars,
 }: {
   onExit: () => void;
   onStars?: (n: number) => void;
@@ -46,12 +46,13 @@ export function PalestinianKitchen({
     }
   };
   const markCooked = (id: string) => {
+    // Every finished dish is a round: the shared party pays the stars
+    // (a new dish pays a little more than one he has cooked before).
+    celebrate({ game: "kitchen", stars: cooked.includes(id) ? 2 : FIRST_DISH_STARS });
     if (cooked.includes(id)) return;
     const n = [...cooked, id];
     setCooked(n);
     save({ cooked: n });
-    // The first time a dish is finished it pays stars he can spend in the shop.
-    onStars?.(FIRST_DISH_STARS);
   };
   const pick = (r: Recipe) => {
     stopVoice();

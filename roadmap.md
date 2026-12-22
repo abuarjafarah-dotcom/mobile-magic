@@ -69,4 +69,5 @@
 - [x] Shared rewards (src/lib/rewards.ts): celebrate() round-end party + sparkle() "+⭐" bursts, stars owned by the home route; full stars 3 rounds/game/day, then 1
 - [x] Hooked into Noorani, Kalam Yalla, Seek & Find, Harakat slot, Wudu & Salah, Building World
 - [x] Star jar on home: 15 stars → free Star Shop surprise
-- [ ] Guide character greeting on home; "help someone" voice lines; hook remaining games (Science, Kitchen dishes, Golden Beads, Qur'an)
+- [x] Teta guide on home (greets once per visit with recorded lines, tap to hear more, points at Today); Teta cheers in every party; name praise ("Bravo ya Hamad")
+- [x] Rewards in Science labs, every Kitchen dish, Golden Bead discoveries, Finish the Ayah, surah memorization, Math quiz answers

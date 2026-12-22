@@ -1,6 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { RewardLayer } from "@/components/game/RewardLayer";
 import { StarJar } from "@/components/game/StarJar";
+import { TetaGuide } from "@/components/game/TetaGuide";
+import { sparkle } from "@/lib/rewards";
 import {
   Apple,
   ArrowLeft,
@@ -539,6 +541,7 @@ function MathAdventure() {
     setRoundScore(nextScore);
     setFeedback("right");
     playTone("right", sound);
+    sparkle();
     timerRef.current = setTimeout(() => {
       if (question < QUESTIONS) {
         setQuestion((current) => current + 1);
@@ -1055,7 +1058,11 @@ function GamePicker({
 
       <section className="mm-dots" aria-labelledby="mm-games">
         <div className="mm-wrap">
-          {todayPath}
+          <TetaGuide
+            child={activeChild}
+            onPoint={() => document.getElementById("mm-today")?.scrollIntoView({ behavior: "smooth", block: "center" })}
+          />
+          <div id="mm-today">{todayPath}</div>
           <h2 id="mm-games" className="mm-title">Let’s play!</h2>
           <div className="mm-grid">
             {games.map((g) => (

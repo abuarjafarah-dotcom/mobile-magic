@@ -3,6 +3,7 @@ import { Check, RotateCcw, Star } from "lucide-react";
 import hamadCelebrating from "@/assets/science/hamad-celebrating.png";
 import talalCelebrating from "@/assets/science/talal-celebrating.png";
 import yousefCelebrating from "@/assets/science/yousef-celebrating.png";
+import tetaCheer from "@/assets/kitchen/cast/teta-cheer.png";
 import type { ChildId } from "@/lib/childProfiles";
 import { sfx } from "@/lib/explorerSfx";
 import { isCalm } from "@/lib/familySettings";
@@ -18,6 +19,12 @@ const CHEER_ART: Record<ChildId, string> = {
   hamad: hamadCelebrating,
   talal: talalCelebrating,
   yousef: yousefCelebrating,
+};
+// "Bravo ya Hamad!" etc. from the recorded name lines.
+const NAME_PRAISE: Record<ChildId, string> = {
+  hamad: "name-01",
+  talal: "name-02",
+  yousef: "name-03",
 };
 const CONFETTI = ["#FFC930", "#E0393E", "#1DA5E0", "#3DBE6B", "#B05CC8", "#FF8A3D"];
 
@@ -40,6 +47,8 @@ export function RewardLayer({
   const nextId = useRef(0);
   const starsRef = useRef(onStars);
   starsRef.current = onStars;
+  const childRef = useRef(child);
+  childRef.current = child;
 
   useEffect(() => {
     const onCelebrate = (e: Event) => {
@@ -48,7 +57,10 @@ export function RewardLayer({
       setParty(d);
       sfx("yay");
       // Let the cheer land first so the praise isn't swallowed on iPad.
-      window.setTimeout(() => void sayPhrase(randomPhrase("praise") ?? "praise-01", "ar"), 700);
+      const kid = childRef.current;
+      const line =
+        kid && Math.random() < 0.6 ? NAME_PRAISE[kid] : (randomPhrase("praise") ?? "praise-01");
+      window.setTimeout(() => void sayPhrase(line, "ar"), 700);
     };
     const onSparkle = (e: Event) => {
       const d = (e as CustomEvent<SparkleDetail>).detail;
@@ -125,13 +137,21 @@ export function RewardLayer({
           </div>
 
           <div className="mm-party-card relative grid w-full max-w-sm place-items-center gap-3 text-center">
-            {child && (
+            <div className="flex items-end justify-center gap-1">
               <img
-                src={CHEER_ART[child]}
+                src={tetaCheer}
                 alt=""
-                className="mm-party-kid h-44 w-auto drop-shadow-xl sm:h-56"
+                className="mm-party-kid h-40 w-auto drop-shadow-xl sm:h-52"
+                style={{ animationDelay: "0.3s" }}
               />
-            )}
+              {child && (
+                <img
+                  src={CHEER_ART[child]}
+                  alt=""
+                  className="mm-party-kid h-44 w-auto drop-shadow-xl sm:h-56"
+                />
+              )}
+            </div>
             {party.stars > 0 && (
               <div className="flex flex-wrap justify-center gap-1.5" aria-hidden="true">
                 {Array.from({ length: Math.min(party.stars, 10) }, (_, i) => (
