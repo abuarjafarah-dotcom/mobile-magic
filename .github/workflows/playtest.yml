@@ -1,0 +1,28 @@
+name: Playtest
+# Opens the app at phone size, taps every home tile, buys from the star shop and walks the neighborhood.
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+
+jobs:
+  playtest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+      - run: bun install
+      - run: bun test
+      - name: Install the test browser
+        run: |
+          npm i --no-save playwright
+          npx playwright install --with-deps chromium
+      - name: Start the app
+        run: |
+          bun run dev --host 127.0.0.1 --port 4173 > dev.log 2>&1 &
+          npx wait-on -t 90000 http-get://127.0.0.1:4173/
+      - run: node scripts/playtest.mjs
+      - name: Server log on failure
+        if: failure()
+        run: tail -n 60 dev.log

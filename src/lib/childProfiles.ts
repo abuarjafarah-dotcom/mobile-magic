@@ -26,6 +26,7 @@ const SHARED_KEYS = new Set([
   "chunk-reload-at",
   "calm-mode-v1",
   "play-limit-v1",
+  "offline-pack-v1",
 ]);
 
 const isShared = (key: string) => SHARED_KEYS.has(key) || key.startsWith(NS);

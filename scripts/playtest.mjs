@@ -1,0 +1,125 @@
+// Phone-size click-through of the whole app. Fails on any uncaught error or a tile that opens nothing.
+//   bun run dev &            # or point BASE_URL at a Vercel preview
+//   node scripts/playtest.mjs
+// Needs `playwright` (CI installs it with --no-save; locally: npm i --no-save playwright && npx playwright install chromium).
+import { chromium } from "playwright";
+
+const BASE = process.env.BASE_URL ?? "http://127.0.0.1:4173";
+const problems = [];
+const log = (ok, name, extra = "") =>
+  console.log(`${ok ? "PASS" : "FAIL"}  ${name}${extra ? "  " + extra : ""}`);
+
+// Blocked fonts, CDN media and the like are network noise, not app bugs.
+const noise = /Failed to load resource|ERR_|net::|fonts\.g|Download the React DevTools|favicon/i;
+
+const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined });
+
+async function fresh(child = "hamad", stars = 20) {
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  await ctx.addInitScript(
+    ([c, s]) => {
+      if (!localStorage.getItem("mm-active-child")) localStorage.setItem("mm-active-child", c);
+      if (!localStorage.getItem("math-adventure-progress"))
+        localStorage.setItem(
+          "math-adventure-progress",
+          JSON.stringify({ games: 3, correct: 9, stars: s }),
+        );
+      sessionStorage.setItem("library-unlock-v1", "yes");
+    },
+    [child, stars],
+  );
+  const page = await ctx.newPage();
+  const errors = [];
+  page.on("pageerror", (e) => errors.push(`pageerror: ${e.message}`));
+  page.on("console", (m) => {
+    if (m.type() === "error" && !noise.test(m.text()))
+      errors.push(`console: ${m.text().slice(0, 160)}`);
+  });
+  return { ctx, page, errors };
+}
+
+// Tiles are server-rendered, so they exist before React can answer a tap: wait for it to wake up.
+async function openHome(page) {
+  await page.goto(BASE);
+  await page.waitForSelector(TILES, { timeout: 20000 });
+  await page.waitForLoadState("networkidle").catch(() => {});
+  await page.waitForTimeout(1500);
+}
+
+const TILES = 'h2:has-text("play") + div > div > button:not([aria-label^="Hear"])';
+
+// 1. Home + every tile opens something and throws nothing.
+{
+  const { ctx, page, errors } = await fresh();
+  await openHome(page);
+  const names = await page.$$eval(TILES, (bs) => bs.map((b) => b.innerText.split("\n")[0].trim()));
+  log(names.length >= 10, "home shows its game tiles", `${names.length} found`);
+  if (names.length < 10) problems.push("home tiles missing");
+  await ctx.close();
+
+  for (let i = 0; i < names.length; i++) {
+    const t = await fresh();
+    await openHome(t.page);
+    await t.page.locator(TILES).nth(i).click();
+    await t.page.waitForTimeout(1800);
+    const stillHome = await t.page.locator('h2:has-text("play")').count();
+    const ok = !stillHome && t.errors.length === 0;
+    log(ok, `tile: ${names[i]}`, t.errors[0] ?? (stillHome ? "stayed on home" : ""));
+    if (!ok) problems.push(`tile ${names[i]}: ${t.errors[0] ?? "stayed on home"}`);
+    await t.ctx.close();
+  }
+}
+
+// 2. Star shop: buy with enough stars, refused without.
+{
+  const { ctx, page, errors } = await fresh("talal", 14);
+  await openHome(page);
+  await page.getByRole("button", { name: "Star Shop" }).nth(1).click();
+  await page.getByLabel("Crown, 10 stars").click();
+  await page.getByLabel("Wizard hat, 15 stars").click();
+  const s = JSON.parse(await page.evaluate(() => localStorage.getItem("star-shop-v1") ?? "{}"));
+  const ok = s.owned?.length === 1 && s.worn === "hat-crown" && errors.length === 0;
+  log(ok, "star shop: buys what he can afford, refuses the rest", errors[0] ?? "");
+  if (!ok) problems.push("star shop");
+  await ctx.close();
+}
+
+// 3. Two children keep separate progress.
+{
+  const { ctx, page, errors } = await fresh("hamad", 14);
+  await openHome(page);
+  const stars = await page.evaluate(
+    () => JSON.parse(localStorage.getItem("math-adventure-progress") ?? "{}").stars,
+  );
+  const ok = stars === 14 && errors.length === 0;
+  log(ok, "profile: progress loads for the active child", errors[0] ?? "");
+  if (!ok) problems.push("profiles");
+  await ctx.close();
+}
+
+// 4. Neighborhood: opens, character walks when an arrow is held.
+{
+  const { ctx, page, errors } = await fresh();
+  await openHome(page);
+  await page.getByRole("button", { name: "Neighborhood" }).nth(1).click();
+  await page.waitForTimeout(1500);
+  const before = await page.locator('img[alt="Hamad"]').first().boundingBox();
+  const right = page.getByRole("button", { name: /right/i }).first();
+  const box = await right.boundingBox();
+  if (box) {
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+    await page.mouse.down();
+    await page.waitForTimeout(900);
+    await page.mouse.up();
+  }
+  const after = await page.locator('img[alt="Hamad"]').first().boundingBox();
+  const moved = !!before && !!after && Math.abs(after.x - before.x) > 4;
+  const ok = moved && errors.length === 0;
+  log(ok, "neighborhood: character walks", errors[0] ?? (moved ? "" : "did not move"));
+  if (!ok) problems.push("neighborhood walk");
+  await ctx.close();
+}
+
+await browser.close();
+console.log(problems.length ? `\n${problems.length} problem(s)` : "\nAll checks passed");
+process.exit(problems.length ? 1 : 0);

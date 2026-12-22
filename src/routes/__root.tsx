@@ -1,3 +1,4 @@
+import { registerServiceWorker } from "@/lib/pwa";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import {
   Outlet,
@@ -88,6 +89,10 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { title: "Math Adventure" },
       { name: "description", content: "A playful math game for young learners." },
       { name: "author", content: "Math Adventure" },
+      { name: "theme-color", content: "#FFC930" },
+      { name: "mobile-web-app-capable", content: "yes" },
+      { name: "apple-mobile-web-app-capable", content: "yes" },
+      { name: "apple-mobile-web-app-title", content: "Mobile Magic" },
       { property: "og:title", content: "Math Adventure" },
       { property: "og:description", content: "A playful math game for young learners." },
       { property: "og:type", content: "website" },
@@ -105,6 +110,8 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         href: appCss,
       },
       { rel: "icon", href: "/favicon.ico", type: "image/x-icon" },
+      { rel: "manifest", href: "/manifest.webmanifest" },
+      { rel: "apple-touch-icon", href: "/icons/apple-touch-icon.png" },
     ],
   }),
   shellComponent: RootShell,
@@ -129,6 +136,7 @@ function RootShell({ children }: { children: ReactNode }) {
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
+  useEffect(() => registerServiceWorker(), []);
   // Vite fires this when a preloaded file from an older deploy is missing.
   useEffect(() => {
     const onPreloadError = (e: Event) => {
