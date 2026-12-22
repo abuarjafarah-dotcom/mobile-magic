@@ -2,6 +2,7 @@
 // station hand-off between activities and a celebration at the end. Pure orchestration —
 // every screen comes from a reusable engine fed by data.
 import { useEffect, useMemo, useState, type ComponentType } from "react";
+import { celebrate } from "@/lib/rewards";
 import { ArrowLeft, RotateCcw } from "lucide-react";
 import { GameButton } from "@/components/game/GameButton";
 import { cn } from "@/lib/utils";
@@ -152,6 +153,7 @@ export function Session({
     if (step + 1 >= steps.length) {
       finish(skill.id);
       setPhase("done");
+      celebrate({ game: "noorani", stars: 3 });
       void sayPhrase("great");
       return;
     }

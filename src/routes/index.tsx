@@ -1,4 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { RewardLayer } from "@/components/game/RewardLayer";
+import { StarJar } from "@/components/game/StarJar";
+import { TetaGuide } from "@/components/game/TetaGuide";
+import { sparkle } from "@/lib/rewards";
 import {
   Apple,
   ArrowLeft,
@@ -50,6 +54,9 @@ const ArabicPlayWorld = lazyReload(() =>
 const WuduSalahWorld = lazyReload(() =>
   import("@/components/explorer/WuduSalah").then((m) => ({ default: m.WuduSalahWorld })),
 );
+const StarShop = lazyReload(() =>
+  import("@/components/shop/StarShop").then((m) => ({ default: m.StarShop })),
+);
 const HumanBiologyWorld = lazyReload(() =>
   import("@/components/humanBiology/HumanBiologyLab").then((m) => ({
     default: m.HumanBiologyWorld,
@@ -96,7 +103,14 @@ import { juz17Surahs } from "@/data/surahsJuz17";
 import { juz18Surahs } from "@/data/surahsJuz18";
 import { juz19Surahs } from "@/data/surahsJuz19";
 import { juz20Surahs } from "@/data/surahsJuz20";
-import { juz1MoreSurahs, juz4Surahs, juz6Surahs, juz7Surahs, ahzabCompleteSurahs, juz22MoreSurahs } from "@/data/surahsRemaining";
+import {
+  juz1MoreSurahs,
+  juz4Surahs,
+  juz6Surahs,
+  juz7Surahs,
+  ahzabCompleteSurahs,
+  juz22MoreSurahs,
+} from "@/data/surahsRemaining";
 import { juz27Surahs } from "@/data/surahsJuz27";
 import { juz28Surahs as juz28Base } from "@/data/surahsJuz28";
 import { juz28MoreSurahs } from "@/data/surahsJuz28b";
@@ -192,6 +206,25 @@ import hamadIdle from "@/assets/kitchen/cast/hamad-idle.png";
 import talalIdle from "@/assets/kitchen/cast/talal-idle.png";
 import yousefHappy from "@/assets/science/yousef-happy.png";
 import { FamilyStrip } from "@/components/family/FamilyStrip";
+import {
+  useActiveChild,
+  WhoIsPlayingGate,
+  WhoIsPlayingStrip,
+} from "@/components/family/WhoIsPlaying";
+import type { ChildId } from "@/lib/childProfiles";
+import { TodayPath } from "@/components/today/TodayPath";
+import { recordPractice } from "@/lib/reviewDeck";
+import { markStep } from "@/lib/todayPath";
+import { PlayLimit } from "@/components/family/PlayLimit";
+import { CHILDREN } from "@/lib/childProfiles";
+import {
+  getLimitMinutes,
+  isCalm,
+  LIMIT_CHOICES,
+  setCalm,
+  setLimitMinutes,
+} from "@/lib/familySettings";
+import { speak, stopVoice } from "@/lib/voice";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -244,6 +277,7 @@ type Screen =
   | "noorani"
   | "kalam"
   | "hbl"
+  | "shop"
   | "library"
   | "neighborhood";
 type GameMode = "multiplication" | "addition";
@@ -393,6 +427,7 @@ function Character({
 
 function MathAdventure() {
   const [screen, setScreen] = useState<Screen>("picker");
+  const { ready: childReady, child: activeChild } = useActiveChild();
   const settingsReturnRef = useRef<Screen>("picker");
   const [geoLesson, setGeoLesson] = useState<GeoLesson | null>(null);
   const [homeTab, setHomeTab] = useState<ActivityTab>("multiplication");
@@ -401,7 +436,23 @@ function MathAdventure() {
   const [table, setTable] = useState<TimesTable>(1);
   const [selectedSurah, setSelectedSurah] = useState<SurahData>(() => surahs[0]!);
   const [sound, setSound] = useState(true);
-  const [learning, updateLearning] = useLearningProgress();
+  const [learning, updateLearningRaw] = useLearningProgress();
+  // Every Qur'an step a child finishes also schedules that surah to come back for review.
+  const updateLearning = useCallback(
+    (change: (p: LearningProgress) => LearningProgress) =>
+      updateLearningRaw((prev) => {
+        const next = change(prev);
+        for (const [id, now] of Object.entries(next.quran)) {
+          const was = prev.quran[id];
+          const grew =
+            now.completed.length > (was?.completed.length ?? 0) ||
+            now.levels.length > (was?.levels.length ?? 0);
+          if (grew) recordPractice(`quran:${id}`);
+        }
+        return next;
+      }),
+    [updateLearningRaw],
+  );
   const [arabicLesson, setArabicLesson] = useState<Lesson>(allLessons[0]!);
   const [awView, setAwView] = useState("free");
   const [g1Lesson, setG1Lesson] = useState<G1Lesson>(g1Lessons[0]!);
@@ -490,6 +541,7 @@ function MathAdventure() {
     setRoundScore(nextScore);
     setFeedback("right");
     playTone("right", sound);
+    sparkle();
     timerRef.current = setTimeout(() => {
       if (question < QUESTIONS) {
         setQuestion((current) => current + 1);
@@ -515,6 +567,24 @@ function MathAdventure() {
     setScreen("home");
   };
 
+  const openFromPath = useCallback((id: string) => {
+    if (id === "quran") {
+      setHomeTab("surah");
+      setScreen("home");
+    } else setScreen(id as Screen);
+  }, []);
+  const openAyahFromPath = useCallback((surah: SurahData) => {
+    setSelectedSurah(surah);
+    setScreen("ayah");
+  }, []);
+  const addBonusStars = useCallback((n: number) => {
+    setStats((prev) => {
+      const next = { ...prev, stars: prev.stars + n };
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+      return next;
+    });
+  }, []);
+
   const openSettings = () => {
     settingsReturnRef.current = screen;
     setScreen("parent");
@@ -522,6 +592,8 @@ function MathAdventure() {
 
   return (
     <main className="min-h-dvh text-foreground">
+      <PlayLimit child={activeChild} paused={screen === "parent"} />
+      <RewardLayer child={activeChild} onStars={addBonusStars} />
       {screen !== "parent" && (
         <div className="fixed right-[max(1rem,env(safe-area-inset-right))] top-[max(1rem,env(safe-area-inset-top))] z-30">
           <GameButton
@@ -534,9 +606,20 @@ function MathAdventure() {
           </GameButton>
         </div>
       )}
-      {screen === "picker" && (
+      {screen === "picker" && childReady && !activeChild && <WhoIsPlayingGate />}
+      {screen === "picker" && (!childReady || activeChild) && (
         <GamePicker
           stats={stats}
+          activeChild={activeChild}
+          todayPath={
+            <TodayPath
+              learning={learning}
+              surahs={allSurahs}
+              onOpenScreen={openFromPath}
+              onOpenAyah={openAyahFromPath}
+              onBonus={addBonusStars}
+            />
+          }
           onOpenCategory={openCategory}
           onStartIq={() => setScreen("iq")}
           onStartIe={() => setScreen("ie")}
@@ -547,6 +630,7 @@ function MathAdventure() {
           onStartWs={() => setScreen("ws")}
           onStartPlay={() => setScreen("play")}
           onStartHbl={() => setScreen("hbl")}
+          onStartShop={() => setScreen("shop")}
           onStartLibrary={() => setScreen("library")}
           onStartNeighborhood={() => setScreen("neighborhood")}
           onStartNoorani={() => {
@@ -579,12 +663,17 @@ function MathAdventure() {
       )}
       {screen === "kitchen" && (
         <Suspense fallback={null}>
-          <PalestinianKitchen onExit={() => setScreen("picker")} />
+          <PalestinianKitchen onExit={() => setScreen("picker")} onStars={addBonusStars} />
         </Suspense>
       )}
       {screen === "sci" && (
         <Suspense fallback={null}>
           <ScienceWorld onExit={() => setScreen("picker")} />
+        </Suspense>
+      )}
+      {screen === "shop" && (
+        <Suspense fallback={null}>
+          <StarShop earned={stats.stars} onExit={() => setScreen("picker")} />
         </Suspense>
       )}
       {screen === "hbl" && (
@@ -865,8 +954,17 @@ function MemorizeScreen({ surah, onExit }: { surah: SurahData; onExit: () => voi
   return <SurahMemorize surah={surah} groups={groups} onExit={onExit} />;
 }
 
+const toneArt = {
+  sun: "linear-gradient(135deg,#FFD85A,#FFB02E)",
+  mint: "linear-gradient(135deg,#8BD48A,#2E9E3A)",
+  sky: "linear-gradient(135deg,#7CD3FF,#2A9BE6)",
+  berry: "linear-gradient(135deg,#D8A4E6,#8B4AB0)",
+} as const;
+
 function GamePicker({
   stats,
+  activeChild,
+  todayPath,
   onOpenCategory,
   onStartIq,
   onStartIe,
@@ -877,6 +975,7 @@ function GamePicker({
   onStartWs,
   onStartPlay,
   onStartHbl,
+  onStartShop,
   onStartLibrary,
   onStartNeighborhood,
   onStartNoorani,
@@ -888,7 +987,10 @@ function GamePicker({
   onStartWs: () => void;
   onStartPlay: () => void;
   onStartHbl: () => void;
+  onStartShop: () => void;
   stats: Stats;
+  activeChild: ChildId | null;
+  todayPath: ReactNode;
   onOpenCategory: (tab: ActivityTab) => void;
   onStartIq: () => void;
   onStartIe: () => void;
@@ -919,7 +1021,19 @@ function GamePicker({
     { label: "More to Explore", detail: "Mosque, home & stories", icon: emoji("🕌"), tone: "sun", action: onStartIe },
     { label: "Library", detail: "Our books & stories", icon: emoji("📚"), tone: "sun", action: onStartLibrary },
     { label: "Neighborhood", detail: "Explore our world", icon: emoji("🏘️"), tone: "mint", action: onStartNeighborhood },
+    { label: "Star Shop", detail: "دكان النجوم · spend your stars", icon: emoji("⭐"), tone: "sun", action: onStartShop },
   ];
+  // Says a game's name in Arabic, then English, for children who cannot read yet.
+  const sayName = (label: string) => {
+    stopVoice();
+    const ar = TILE_ARABIC[label];
+    void (ar ? speak(ar, "ar") : Promise.resolve()).then(() => speak(label.replace("&", "and"), "en"));
+  };
+  const hear = (label: string) => (
+    <button type="button" aria-label={`Hear the name: ${label}`} className="mm-hear" onClick={() => sayName(label)}>
+      <Volume2 className="h-5 w-5" aria-hidden="true" />
+    </button>
+  );
   return (
     <div className="mm-home">
       <header className="mm-hero">
@@ -944,14 +1058,22 @@ function GamePicker({
 
       <section className="mm-dots" aria-labelledby="mm-games">
         <div className="mm-wrap">
+          <TetaGuide
+            child={activeChild}
+            onPoint={() => document.getElementById("mm-today")?.scrollIntoView({ behavior: "smooth", block: "center" })}
+          />
+          <div id="mm-today">{todayPath}</div>
           <h2 id="mm-games" className="mm-title">Let’s play!</h2>
           <div className="mm-grid">
             {games.map((g) => (
-              <button key={g.label} type="button" className={`mm-tile${g.wide ? " mm-wide" : ""}`} onClick={g.action}>
-                <span className={`mm-pic mm-${g.tone}`}>{g.icon}</span>
-                <span className="mm-name">{g.label}</span>
-                <span className="mm-sub">{g.detail}</span>
-              </button>
+              <div key={g.label} className={`mm-cell${g.wide ? " mm-wide" : ""}`}>
+                <button type="button" className="mm-tile" onClick={() => { markStep("pick"); g.action(); }}>
+                  <span className={`mm-pic mm-${g.tone}`}>{g.icon}</span>
+                  <span className="mm-name">{g.label}</span>
+                  <span className="mm-sub">{g.detail}</span>
+                </button>
+                {hear(g.label)}
+              </div>
             ))}
           </div>
         </div>
@@ -962,11 +1084,14 @@ function GamePicker({
           <h2 id="mm-books" className="mm-title">Stories &amp; worlds</h2>
           <div className="mm-books">
             {books.map((b) => (
-              <button key={b.label} type="button" className={`mm-book mm-ink-${b.tone}`} onClick={b.action}>
-                <span className="mm-book-ic">{b.icon}</span>
-                <b>{b.label}</b>
-                <small>{b.detail}</small>
-              </button>
+              <div key={b.label} className="mm-cell">
+                <button type="button" className={`mm-book mm-ink-${b.tone}`} onClick={() => { markStep("pick"); b.action(); }}>
+                  <span className="mm-book-ic">{b.icon}</span>
+                  <b>{b.label}</b>
+                  <small>{b.detail}</small>
+                </button>
+                {hear(b.label)}
+              </div>
             ))}
           </div>
         </div>
@@ -974,13 +1099,92 @@ function GamePicker({
 
       <footer className="mm-strip">
         <div className="mm-wrap">
-          <p className="mm-stars">
+          <StarJar stars={stats.stars} />
+          <p className="mm-stars mt-3">
             <Star className="h-6 w-6 fill-primary text-primary" aria-hidden="true" />
             {stats.stars > 0 ? `${stats.stars} stars collected` : "Play a game to earn your first star"}
           </p>
         </div>
       </footer>
+      <WhoIsPlayingStrip active={activeChild} />
     </div>
+  );
+}
+
+// Arabic names the home tiles say aloud.
+const TILE_ARABIC: Record<string, string> = {
+  "Star Shop": "دكان النجوم",
+  Math: "الرياضيات",
+  "Qur’an": "القرآن الكريم",
+  Geography: "الجغرافيا",
+  Arabic: "اللغة العربية",
+  "Human Biology Lab": "مختبر جسم الإنسان",
+  Chess: "الشطرنج",
+  "Wudu & Salah": "الوضوء والصلاة",
+  "Harakat & Tracing": "الحركات والكتابة",
+  "Interactive Qur’an": "القرآن التفاعلي",
+  "More to Explore": "اكتشف أكثر",
+  "Building World": "عالم البناء",
+  "Science World": "عالم العلوم",
+  "Palestinian Kitchen": "مطبخنا الفلسطيني",
+  Library: "المكتبة",
+  Neighborhood: "حيّنا",
+};
+
+// Parent controls: calm mode and the daily play-time limit.
+function FamilyControls() {
+  const [calm, setCalmState] = useState(false);
+  const [limit, setLimit] = useState(0);
+  useEffect(() => {
+    setCalmState(isCalm());
+    setLimit(getLimitMinutes());
+  }, []);
+  return (
+    <>
+      <div className="rounded-2xl bg-card p-5 shadow-sm">
+        <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-4">
+          <div className="min-w-0">
+            <h2 className="font-black">Calm mode</h2>
+            <p className="text-sm font-bold text-muted-foreground">
+              Turns off animations and confetti in every game
+            </p>
+          </div>
+          <GameButton
+            tone={calm ? "mint" : "neutral"}
+            className="h-12 min-w-14 shrink-0 px-3"
+            onClick={() => {
+              setCalm(!calm);
+              setCalmState(!calm);
+            }}
+            aria-pressed={calm}
+          >
+            {calm ? "On" : "Off"}
+          </GameButton>
+        </div>
+      </div>
+      <div className="rounded-2xl bg-card p-5 shadow-sm">
+        <h2 className="font-black">Play time each day</h2>
+        <p className="text-sm font-bold text-muted-foreground">
+          Per child. A goodnight screen appears when the time is used up.
+        </p>
+        <div className="mt-3 flex flex-wrap gap-2" role="group" aria-label="Minutes per day">
+          {LIMIT_CHOICES.map((m) => (
+            <GameButton
+              key={m}
+              tone={limit === m ? "sun" : "neutral"}
+              className="h-12 min-w-14 px-3"
+              onClick={() => {
+                setLimitMinutes(m);
+                setLimit(m);
+              }}
+              aria-pressed={limit === m}
+            >
+              {m === 0 ? "No limit" : `${m} min`}
+            </GameButton>
+          ))}
+        </div>
+      </div>
+    </>
   );
 }
 
@@ -1029,6 +1233,7 @@ function HomeScreen({
   onStartMemorize?: (surah: SurahData) => void;
   onStartArabic: (lesson: Lesson) => void;
 }) {
+  const { child: playing } = useActiveChild();
   const isMath =
     tab === "multiplication" || tab === "addition" || tab === "grade1" || tab === "bowling";
   return (
@@ -1042,11 +1247,16 @@ function HomeScreen({
         >
           <ArrowLeft className="h-5 w-5" />
         </GameButton>
-        <p className="text-sm font-black uppercase text-muted-foreground">Learn with Hamad</p>
+        <p className="text-sm font-black uppercase text-muted-foreground">
+          Learn with {CHILDREN.find((c) => c.id === playing)?.name ?? "Hamad"}
+        </p>
         <h1 className="mt-1 text-3xl font-black leading-tight sm:text-5xl">Learning Adventure</h1>
       </header>
       <div className="mt-4 flex items-center justify-center gap-4">
-        <Character name={tab === "arabic" ? "talal" : "hamad"} className="animate-hamad-float" />
+        <Character
+          name={playing ?? (tab === "arabic" ? "talal" : "hamad")}
+          className="animate-hamad-float"
+        />
         <div className="max-w-52 rounded-2xl rounded-bl-sm bg-card px-4 py-3 text-left text-sm font-black shadow-sm">
           {tab === "multiplication"
             ? "Pick a times table and let’s build equal groups!"
@@ -1316,7 +1526,35 @@ function QuranPicker({
   onStartMemorize?: ((s: SurahData) => void) | undefined;
 }) {
   const [juz, setJuz] = useState<
-    1 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16 | 17 | 18 | 19 | 20 | 21 | 22 | 23 | 24 | 25 | 26 | 27 | 28 | 29 | 30
+    | 1
+    | 3
+    | 4
+    | 5
+    | 6
+    | 7
+    | 8
+    | 9
+    | 10
+    | 11
+    | 12
+    | 13
+    | 14
+    | 15
+    | 16
+    | 17
+    | 18
+    | 19
+    | 20
+    | 21
+    | 22
+    | 23
+    | 24
+    | 25
+    | 26
+    | 27
+    | 28
+    | 29
+    | 30
   >(30);
   const list =
     juz === 30
@@ -1357,17 +1595,25 @@ function QuranPicker({
                                         ? juz8Surahs
                                         : juz === 5
                                           ? juz5Surahs
-                                        : juz === 3
-                                          ? juz3Surahs
-                                          : juz === 20 ? juz20Full
-      : juz === 19 ? juz19Surahs
-      : juz === 18 ? juz18Surahs
-      : juz === 17 ? juz17Surahs
-      : juz === 16 ? juz16Surahs
-      : juz === 7 ? juz7Surahs
-      : juz === 6 ? juz6Surahs
-      : juz === 4 ? juz4Surahs
-      : juz1Full;
+                                          : juz === 3
+                                            ? juz3Surahs
+                                            : juz === 20
+                                              ? juz20Full
+                                              : juz === 19
+                                                ? juz19Surahs
+                                                : juz === 18
+                                                  ? juz18Surahs
+                                                  : juz === 17
+                                                    ? juz17Surahs
+                                                    : juz === 16
+                                                      ? juz16Surahs
+                                                      : juz === 7
+                                                        ? juz7Surahs
+                                                        : juz === 6
+                                                          ? juz6Surahs
+                                                          : juz === 4
+                                                            ? juz4Surahs
+                                                            : juz1Full;
   const tabs = [
     { id: 30 as const, label: "Juz 30", ar: "جزء عمّ" },
     { id: 29 as const, label: "Juz 29", ar: "جزء تبارك" },
@@ -2451,6 +2697,7 @@ function ParentScreen({
             </GameButton>
           </div>
         </div>
+        <FamilyControls />
         <div>
           <h2 className="mb-3 text-lg font-black">Progress</h2>
           <div className="grid grid-cols-2 gap-3">

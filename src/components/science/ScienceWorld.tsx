@@ -1,3 +1,4 @@
+import { celebrate } from "@/lib/rewards";
 import {
   createContext,
   useContext,
@@ -1370,6 +1371,7 @@ export function ScienceWorld({ onExit }: { onExit: () => void }) {
     }
     setParty(true);
     say(language === "ar" ? "أَحْسَنْتَ يا عالِمُ!" : "Well done, scientist!", language);
+    celebrate({ game: "science", stars: 3 });
     setTimeout(() => setParty(false), 1600);
     if (challenge)
       setTimeout(() => setAct(shuffle(ALL_ACTS.filter((a) => a.id !== id))[0]!.id), 1700);

@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { celebrate, sparkle } from "@/lib/rewards";
 import { ArrowLeft, Volume2, VolumeX } from "lucide-react";
 import { GameButton } from "@/components/game/GameButton";
 import { CLUES, PRAISE, SEEK_SCENES, type SeekMode, type SeekObject, type SeekScene } from "@/data/seekWorld";
@@ -145,6 +146,7 @@ function SeekPlay({ scene, onBack }: { scene: SeekScene; onBack: () => void }) {
     }
     const b = hitObj.boxes.find((q) => Math.abs(x - q.x) <= q.w / 2 + pad && Math.abs(y - q.y) <= q.h / 2 + pad)!;
     setFx((f) => [...f, { id, x: b.x, y: b.y, ok: true }]);
+    sparkle();
     setTimeout(() => setFx((f) => f.filter((q) => q.id !== id)), 1400);
     setFound((f) => f.includes(hitObj.id) ? f : [...f, hitObj.id]);
     setBusy(true); setCheer(true);
@@ -155,7 +157,8 @@ function SeekPlay({ scene, onBack }: { scene: SeekScene; onBack: () => void }) {
         if (idx + 1 >= list.length) {
           setParty(true); setBusy(false);
           const s2 = load(); store({ ...s2, stars: s2.stars + 1 });
-          void say([{ sprite: "mashallah" }, { sprite: "next-round" }]);
+          // The shared party (confetti, stars) comes once Teta's lines finish.
+          void say([{ sprite: "mashallah" }, { sprite: "next-round" }]).then(() => celebrate({ game: "seek", stars: 3 }));
         } else { setIdx(idx + 1); setBusy(false); }
       }, 700);
     });

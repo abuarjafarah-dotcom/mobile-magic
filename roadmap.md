@@ -64,3 +64,10 @@
 - [x] Noorani Level 4: sukoon (meet, vowel-or-sukoon, spot, hear the difference, closed syllables, choose the ending, add the mark, listen→build, read + I read it, mixed review)
 - [x] Noorani Level 5: tanween (meet, vowel vs tanween, identify, add the mark, exact form, sort, sound↔symbol, + sukoon mix, read units, Qaida lesson-6 words, mixed mastery)
 - [ ] Noorani Levels 6–12 from the PDF, one level at a time (data only)
+
+- [x] Engagement layer: redesign phases 1–5 (profiles, Today's path, non-reader nav, Star Shop, Teta host) merged onto the storybook home
+- [x] Shared rewards (src/lib/rewards.ts): celebrate() round-end party + sparkle() "+⭐" bursts, stars owned by the home route; full stars 3 rounds/game/day, then 1
+- [x] Hooked into Noorani, Kalam Yalla, Seek & Find, Harakat slot, Wudu & Salah, Building World
+- [x] Star jar on home: 15 stars → free Star Shop surprise
+- [x] Teta guide on home (greets once per visit with recorded lines, tap to hear more, points at Today); Teta cheers in every party; name praise ("Bravo ya Hamad")
+- [x] Rewards in Science labs, every Kitchen dish, Golden Bead discoveries, Finish the Ayah, surah memorization, Math quiz answers

@@ -1,3 +1,4 @@
+import { sparkle } from "@/lib/rewards";
 // Shared workshop context, companion, sounds and small wooden controls used by every activity.
 import {
   createContext,
@@ -124,6 +125,7 @@ export function WorkshopProvider({
       const next = { ...p, found: [...p.found, key] };
       progressRef.current = next;
       update(() => next);
+      sparkle(null, 1);
       const reward = REWARDS.find((r) => r.at === next.found.length);
       if (reward) {
         window.setTimeout(() => {

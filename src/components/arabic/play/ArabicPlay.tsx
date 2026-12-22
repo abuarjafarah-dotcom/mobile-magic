@@ -14,6 +14,7 @@
  * Own localStorage key arabic-play-v1 so it never touches other progress.
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { sparkle } from "@/lib/rewards";
 import { ArrowLeft, ArrowRight, Check, Lightbulb, Mic, RotateCcw, Volume2 } from "lucide-react";
 import { GameButton } from "@/components/game/GameButton";
 import { shuffle } from "@/components/learn/shared";
@@ -281,6 +282,7 @@ function SlotGame({ done, onWin }: { done: readonly string[]; onWin: (id: string
     sfx("yay");
     setWon(true);
     onWin(word.id);
+    sparkle(null, 1); // one star per word read
     await wait(YAY_MS); // let the cheer finish so it doesn't swallow the word
     if (run.current === id) await say(word.ar);
   };

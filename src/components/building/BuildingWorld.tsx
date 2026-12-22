@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
+import { sparkle } from "@/lib/rewards";
 import {
   ArrowLeft,
   Check,
@@ -356,6 +357,7 @@ function NumberChallengeGame({ onDone }: { onDone: (id: string, stage: NumberSta
   const win = () => {
     setState("right");
     cheer();
+    sparkle(null, 1);
     onDone(ch.id, ch.stage);
   };
   const check = () => {

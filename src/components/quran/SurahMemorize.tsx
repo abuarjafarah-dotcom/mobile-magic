@@ -1,3 +1,4 @@
+import { celebrate } from "@/lib/rewards";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Check, Lightbulb, Mic, RotateCcw, Square, Volume2 } from "lucide-react";
 import { GameButton } from "@/components/game/GameButton";
@@ -669,6 +670,7 @@ function WholeSurah({
     if (nextIdx >= total) {
       stopMic();
       setFinished(true);
+      celebrate({ game: "memorize-surah", stars: 5 });
       try {
         const all = surah.verses.map((_, i) => i + 1);
         localStorage.setItem(AYAH_KEY, JSON.stringify(all));

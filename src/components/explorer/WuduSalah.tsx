@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { celebrate } from "@/lib/rewards";
 import { ArrowLeft, ArrowRight, Check, RotateCcw, Volume2 } from "lucide-react";
 import { GameButton } from "@/components/game/GameButton";
 import { shuffle } from "@/components/learn/shared";
@@ -148,8 +149,10 @@ function Win({
   play: Props["play"];
 }) {
   useEffect(() => {
-    play("yay");
-  }, [play]);
+    // The shared party plays the cheer, adds stars and offers "again".
+    celebrate({ game: "wudu-salah", stars: 3, onAgain });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   return (
     <div className="mt-6 grid place-items-center gap-4 text-center">
       <img src={rewardStar} alt="" className="animate-hamad-cheer h-36 w-36 drop-shadow-xl" />
