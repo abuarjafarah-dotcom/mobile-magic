@@ -32,6 +32,7 @@ import {
   shuffle,
   type ActivityResult,
 } from "./activities";
+import { WordRace } from "./WordRace";
 
 const CAST: Record<KalamPlayer, { src: string; name: string }> = {
   hamad: { src: hamadIdle, name: "Hamad" },
@@ -49,7 +50,8 @@ type Route =
   | { name: "hub" }
   | { name: "level"; levelId: string }
   | { name: "run"; levelId: string; activity: Activity }
-  | { name: "review" };
+  | { name: "review" }
+  | { name: "race" };
 
 /** Days in a row up to today (or yesterday, so an unfinished today still counts). */
 function streakDays(days: readonly string[]): number {
@@ -155,6 +157,19 @@ export function KalamYalla({ onExit }: { onExit: () => void }) {
         {header(lv.title, back)}
         {body}
       </section>
+    );
+  }
+
+  // ---------- Word race ----------
+  if (route.name === "race") {
+    return (
+      <WordRace
+        key={store.player}
+        player={store.player}
+        face={CAST[store.player].src}
+        onExit={goHub}
+        onFinish={(learned) => record({ learned, xp: learned.length })}
+      />
     );
   }
 
@@ -297,6 +312,18 @@ export function KalamYalla({ onExit }: { onExit: () => void }) {
           {cheer}
         </p>
       )}
+
+      <GameButton
+        tone="mint"
+        aria-label="Word race"
+        className="mb-5 flex min-h-28 w-full flex-col items-center justify-center rounded-3xl p-4"
+        onClick={() => setRoute({ name: "race" })}
+      >
+        <span className="text-5xl">🏎️ 💨 🏁</span>
+        <span lang="ar" dir="rtl" className="font-arabic text-2xl font-black">
+          سباق الكلمات
+        </span>
+      </GameButton>
 
       <div className="grid grid-cols-2 gap-4 sm:grid-cols-3">
         {KALAM_LEVELS.map((lv) => (
