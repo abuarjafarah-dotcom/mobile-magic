@@ -969,3 +969,45 @@
 .mm-hear { position: absolute; top: 0.375rem; right: 0.375rem; z-index: 1; display: grid; place-items: center; width: 2.75rem; height: 2.75rem; border-radius: 999px; border: 2px solid var(--ink); background: var(--card); color: var(--ink); box-shadow: 2px 2px 0 var(--ink); touch-action: manipulation; cursor: pointer; }
 .mm-hear:active { transform: translate(2px, 2px); box-shadow: none; }
 .mm-hear:focus-visible { outline: 4px solid var(--primary); outline-offset: 2px; }
+
+/* ── Shared rewards (RewardLayer, StarJar) ── */
+.mm-burst { width: 0; height: 0; }
+.mm-burst i { position: absolute; left: -5px; top: -5px; width: 10px; height: 10px; border-radius: 999px; animation: mm-burst-dot 0.7s ease-out forwards; }
+.mm-burst b { position: absolute; left: 0; top: 0; transform: translate(-50%, -50%); font-size: 1.75rem; font-weight: 900; color: var(--ink); text-shadow: 2px 2px 0 #fff; white-space: nowrap; animation: mm-burst-up 0.95s ease-out forwards; }
+@keyframes mm-burst-dot { from { transform: rotate(var(--a)) translateY(0) scale(1); opacity: 1; } to { transform: rotate(var(--a)) translateY(-56px) scale(0.3); opacity: 0; } }
+@keyframes mm-burst-up { 0% { transform: translate(-50%, -50%) scale(0.4); opacity: 0; } 25% { transform: translate(-50%, -90%) scale(1.25); opacity: 1; } 100% { transform: translate(-50%, -260%) scale(1); opacity: 0; } }
+
+.mm-party { background: rgb(43 27 74 / 0.55); animation: mm-fade 0.2s ease-out; }
+.mm-confetti i { position: absolute; top: -20px; width: 12px; height: 18px; border-radius: 3px; animation-name: mm-confetti-fall; animation-timing-function: cubic-bezier(.25,.6,.5,1); animation-fill-mode: forwards; }
+@keyframes mm-confetti-fall { from { transform: translateY(0) rotate(0); opacity: 1; } to { transform: translateY(110vh) rotate(calc(var(--r) + 540deg)); opacity: 0.9; } }
+.mm-party-card { animation: mm-pop-in 0.45s cubic-bezier(.2,1.6,.4,1); }
+.mm-party-kid { animation: mm-kid-bounce 0.9s ease-in-out infinite alternate; }
+.mm-party-star { opacity: 0; animation: mm-star-in 0.4s cubic-bezier(.2,1.6,.4,1) forwards; }
+.mm-party-btn { display: grid; place-items: center; width: 5rem; height: 5rem; border-radius: 999px; border: 4px solid var(--ink); box-shadow: 5px 5px 0 var(--ink); color: var(--ink); touch-action: manipulation; cursor: pointer; }
+.mm-party-btn:active { transform: translate(5px, 5px); box-shadow: none; }
+.mm-party-btn:focus-visible { outline: 4px solid #fff; outline-offset: 3px; }
+.mm-party-ok { background: var(--success); }
+.mm-party-again { background: var(--primary); }
+@keyframes mm-fade { from { opacity: 0; } }
+@keyframes mm-pop-in { from { transform: scale(0.5); opacity: 0; } }
+@keyframes mm-kid-bounce { from { transform: translateY(0) rotate(-3deg); } to { transform: translateY(-14px) rotate(3deg); } }
+@keyframes mm-star-in { from { transform: scale(0) rotate(-90deg); opacity: 0; } to { transform: scale(1) rotate(0); opacity: 1; } }
+
+.mm-jar-wrap { display: flex; flex-direction: column; align-items: center; gap: 0.5rem; }
+.mm-jar { width: 7.5rem; height: 9rem; padding: 0; border: 0; background: none; cursor: pointer; touch-action: manipulation; filter: drop-shadow(4px 4px 0 var(--ink)); }
+.mm-jar:active { transform: scale(0.95); }
+.mm-jar:focus-visible { outline: 4px solid var(--primary); outline-offset: 4px; border-radius: 1rem; }
+.mm-jar-fill { transition: y 0.6s ease; }
+.mm-jar-full { animation: mm-jar-wobble 1.4s ease-in-out infinite; filter: drop-shadow(4px 4px 0 var(--ink)) drop-shadow(0 0 18px var(--primary)); }
+@keyframes mm-jar-wobble { 0%, 60%, 100% { transform: rotate(0); } 70% { transform: rotate(-8deg); } 80% { transform: rotate(8deg); } 90% { transform: rotate(-4deg); } }
+.mm-jar-dots { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; max-width: 15rem; }
+.mm-jar-dots span { width: 10px; height: 10px; border-radius: 999px; border: 2px solid var(--ink); background: var(--card); }
+.mm-jar-dots span.on { background: var(--primary); }
+.mm-jar-gift { position: fixed; inset: 0; z-index: 70; display: grid; place-items: center; border: 0; background: rgb(43 27 74 / 0.55); cursor: pointer; animation: mm-fade 0.2s ease-out; }
+.mm-jar-gift-card { display: grid; place-items: center; gap: 0.5rem; width: 12rem; height: 12rem; border-radius: 2rem; border: 4px solid var(--ink); background: var(--card); box-shadow: 6px 6px 0 var(--ink); animation: mm-pop-in 0.5s cubic-bezier(.2,1.6,.4,1); }
+.mm-jar-gift-name { font-weight: 900; font-size: 1.125rem; color: var(--ink); }
+
+@media (prefers-reduced-motion: reduce) {
+  .mm-confetti, .mm-burst i { display: none; }
+  .mm-party-kid, .mm-jar-full, .mm-party-card, .mm-party-star, .mm-burst b { animation: none; opacity: 1; }
+}

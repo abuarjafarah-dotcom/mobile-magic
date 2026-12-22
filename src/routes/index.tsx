@@ -1,4 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { RewardLayer } from "@/components/game/RewardLayer";
+import { StarJar } from "@/components/game/StarJar";
 import {
   Apple,
   ArrowLeft,
@@ -588,6 +590,7 @@ function MathAdventure() {
   return (
     <main className="min-h-dvh text-foreground">
       <PlayLimit child={activeChild} paused={screen === "parent"} />
+      <RewardLayer child={activeChild} onStars={addBonusStars} />
       {screen !== "parent" && (
         <div className="fixed right-[max(1rem,env(safe-area-inset-right))] top-[max(1rem,env(safe-area-inset-top))] z-30">
           <GameButton
@@ -1089,7 +1092,8 @@ function GamePicker({
 
       <footer className="mm-strip">
         <div className="mm-wrap">
-          <p className="mm-stars">
+          <StarJar stars={stats.stars} />
+          <p className="mm-stars mt-3">
             <Star className="h-6 w-6 fill-primary text-primary" aria-hidden="true" />
             {stats.stars > 0 ? `${stats.stars} stars collected` : "Play a game to earn your first star"}
           </p>

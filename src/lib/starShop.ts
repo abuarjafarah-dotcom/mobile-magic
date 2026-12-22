@@ -29,7 +29,8 @@ export const SHOP_ITEMS: readonly ShopItem[] = [
   { id: "st-olive", kind: "sticker", emoji: "🫒", price: 3, en: "Olive", ar: "زيتون" },
 ];
 
-export type ShopState = { owned: string[]; worn: string | null };
+/** `gifted` items came free from the star jar, so they never count as spent. */
+export type ShopState = { owned: string[]; worn: string | null; gifted?: string[] };
 
 const KEY = "star-shop-v1";
 const EMPTY: ShopState = { owned: [], worn: null };
@@ -44,7 +45,8 @@ export function loadShop(): ShopState {
     const p = JSON.parse(raw) as Partial<ShopState>;
     const owned = Array.isArray(p.owned) ? p.owned.filter((id) => itemById(id)) : [];
     const worn = typeof p.worn === "string" && owned.includes(p.worn) ? p.worn : null;
-    return { owned, worn };
+    const gifted = Array.isArray(p.gifted) ? p.gifted.filter((id) => owned.includes(id)) : [];
+    return { owned, worn, gifted };
   } catch {
     return EMPTY;
   }
@@ -58,7 +60,8 @@ function save(s: ShopState) {
   }
 }
 
-export const spent = (s: ShopState) => s.owned.reduce((n, id) => n + (itemById(id)?.price ?? 0), 0);
+export const spent = (s: ShopState) =>
+  s.owned.reduce((n, id) => n + (s.gifted?.includes(id) ? 0 : (itemById(id)?.price ?? 0)), 0);
 
 export const balance = (earned: number, s: ShopState) => Math.max(0, earned - spent(s));
 
@@ -68,6 +71,7 @@ export function buy(id: string, earned: number): ShopState | null {
   const item = itemById(id);
   if (!item || s.owned.includes(id) || balance(earned, s) < item.price) return null;
   const next: ShopState = {
+    ...s,
     owned: [...s.owned, id],
     worn: item.kind === "hat" ? id : s.worn,
   };
@@ -86,3 +90,20 @@ export function wear(id: string): ShopState {
 
 /** The emoji of the hat he is wearing, for the world and headers. */
 export const wornEmoji = () => itemById(loadShop().worn)?.emoji ?? null;
+
+/**
+ * Star-jar surprise: give him one thing he doesn't own yet, free.
+ * Returns the item, or null when he already owns everything.
+ */
+export function giftRandom(): ShopItem | null {
+  const s = loadShop();
+  const left = SHOP_ITEMS.filter((i) => !s.owned.includes(i.id));
+  if (!left.length) return null;
+  const item = left[Math.floor(Math.random() * left.length)]!;
+  save({
+    owned: [...s.owned, item.id],
+    worn: item.kind === "hat" ? item.id : s.worn,
+    gifted: [...(s.gifted ?? []), item.id],
+  });
+  return item;
+}

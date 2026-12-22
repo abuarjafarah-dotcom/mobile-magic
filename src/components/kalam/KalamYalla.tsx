@@ -2,6 +2,7 @@
 // Hub: pick a child, see the level map, streak and XP. Every level opens into its own activities.
 // Nothing is locked; stars only show progress (same rule as the rest of the app).
 import { useMemo, useState } from "react";
+import { celebrate } from "@/lib/rewards";
 import { ArrowLeft, Flame, Star } from "lucide-react";
 import { GameButton } from "@/components/game/GameButton";
 import {
@@ -99,6 +100,7 @@ export function KalamYalla({ onExit }: { onExit: () => void }) {
     setCheer(`⭐ +${result.xp} XP`);
     window.setTimeout(() => setCheer(null), 1600);
     goLevel(levelId);
+    celebrate({ game: "kalam", stars: 3 });
   };
 
   const header = (title: string, back: () => void) => (
