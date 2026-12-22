@@ -215,6 +215,7 @@ import type { ChildId } from "@/lib/childProfiles";
 import { TodayPath } from "@/components/today/TodayPath";
 import { recordPractice } from "@/lib/reviewDeck";
 import { markStep } from "@/lib/todayPath";
+import { OfflinePack } from "@/components/family/OfflinePack";
 import { PlayLimit } from "@/components/family/PlayLimit";
 import { CHILDREN } from "@/lib/childProfiles";
 import {
@@ -2698,6 +2699,7 @@ function ParentScreen({
           </div>
         </div>
         <FamilyControls />
+        <OfflinePack />
         <div>
           <h2 className="mb-3 text-lg font-black">Progress</h2>
           <div className="grid grid-cols-2 gap-3">
