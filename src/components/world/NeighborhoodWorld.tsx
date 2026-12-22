@@ -1,4 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { findPath } from "@/lib/worldPath";
+import { getActiveChild } from "@/lib/childProfiles";
+import { wornEmoji } from "@/lib/starShop";
 import { ArrowLeft, ChevronDown, ChevronLeft, ChevronRight, ChevronUp } from "lucide-react";
 import mapUrl from "@/assets/world/neighborhood.webp";
 import mosqueIcon from "@/assets/salah/mosque-icon.webp";
@@ -124,7 +127,11 @@ export function NeighborhoodWorld({
   onEnterGame: (target: WorldTarget) => void;
   onShowAll: () => void;
 }) {
-  const [character, setCharacter] = useState<Character | null>(null);
+  // The child who is playing walks the map; the chooser only shows for Yousef or no profile.
+  const [character, setCharacter] = useState<Character | null>(() => {
+    const child = typeof window === "undefined" ? null : getActiveChild();
+    return child === "hamad" || child === "talal" ? child : null;
+  });
 
   if (!character) {
     return (
@@ -194,6 +201,7 @@ function WorldStage({
   const [size, setSize] = useState({ w: 0, h: 0 });
 
   const playerRef = useRef(player);
+  const pathRef = useRef<Point[]>([]);
   const dirsRef = useRef<Set<Dir>>(new Set());
   const lockRef = useRef(false);
   const timerRef = useRef<number | null>(null);
@@ -255,6 +263,27 @@ function WorldStage({
         const dirs = dirsRef.current;
         let vx = (dirs.has("right") ? 1 : 0) - (dirs.has("left") ? 1 : 0);
         let vy = (dirs.has("down") ? 1 : 0) - (dirs.has("up") ? 1 : 0);
+        if (vx !== 0 || vy !== 0) {
+          // Arrows always win over a tapped walk.
+          pathRef.current = [];
+        } else if (pathRef.current.length) {
+          // Tap-to-walk: head for the next waypoint, in on-screen pixels.
+          const p = playerRef.current;
+          const wp = pathRef.current[0]!;
+          const sx = (wp.x - p.x) * MAP_PX.w;
+          const sy = (wp.y - p.y) * MAP_PX.h;
+          if (Math.hypot(sx, sy) <= WORLD_SPEED * dt * MAP_PX.w) {
+            pathRef.current.shift();
+            if (!isBlocked(wp.x, wp.y)) {
+              playerRef.current = { ...p, x: wp.x, y: wp.y };
+            }
+          }
+          const next = pathRef.current[0];
+          if (next) {
+            vx = (next.x - playerRef.current.x) * MAP_PX.w;
+            vy = (next.y - playerRef.current.y) * MAP_PX.h;
+          }
+        }
         const len = Math.hypot(vx, vy);
         if (len > 0) {
           vx /= len;
@@ -267,9 +296,12 @@ function WorldStage({
           let y = p.y;
           if (!isBlocked(x + dx, y)) x += dx;
           if (!isBlocked(x, y + dy)) y += dy;
+          // A tapped walk that hits something stops instead of pushing forever.
+          if (x === p.x && y === p.y) pathRef.current = [];
           // Horizontal movement wins over vertical so side frames read clearly.
-          const pose: Pose = vx !== 0 ? "side" : vy > 0 ? "down" : "up";
-          const facing: 1 | -1 = vx < 0 ? -1 : vx > 0 ? 1 : p.facing;
+          const pose: Pose =
+            vx !== 0 && Math.abs(vx) >= Math.abs(vy) ? "side" : vy > 0 ? "down" : "up";
+          const facing: 1 | -1 = vx < -0.01 ? -1 : vx > 0.01 ? 1 : p.facing;
           walkT += dt;
           const next = {
             x,
@@ -384,6 +416,19 @@ function WorldStage({
       >
         <div
           className="absolute left-0 top-0"
+          onPointerDown={(e) => {
+            // Tap the map (or a door ring) and the character walks there.
+            if (pausedRef.current) return;
+            const rect = e.currentTarget.getBoundingClientRect();
+            const tap = {
+              x: (e.clientX - rect.left) / rect.width,
+              y: (e.clientY - rect.top) / rect.height,
+            };
+            const door = WORLD_DESTINATIONS.find(
+              (d) => distancePx(tap, d.hotspot) < MAP_PX.w * 0.07,
+            );
+            pathRef.current = findPath(playerRef.current, door ? door.at : tap, isBlocked);
+          }}
           style={{
             width: sceneW,
             height: sceneH,
@@ -423,23 +468,40 @@ function WorldStage({
             const frames = FRAMES[character][player.pose];
             const src = frames[player.frame % frames.length];
             const flip = player.pose === "side" && player.facing < 0 ? -1 : 1;
+            const hat = wornEmoji();
             return (
-              <img
-                src={src}
-                alt={NAMES[character]}
-                draggable={false}
-                className="pointer-events-none absolute"
-                style={{
-                  left: `${player.x * 100}%`,
-                  top: `${player.y * 100}%`,
-                  height: sceneH * CHAR_HEIGHT,
-                  width: "auto",
-                  transform: `translate(-50%, -100%) scaleX(${flip})`,
-                  animation:
-                    reduced || player.moving ? undefined : "nw-idle 2.6s ease-in-out infinite",
-                  filter: "drop-shadow(0 4px 4px rgba(0,0,0,0.2))",
-                }}
-              />
+              <>
+                {hat && (
+                  <span
+                    aria-hidden
+                    className="pointer-events-none absolute leading-none"
+                    style={{
+                      left: `${player.x * 100}%`,
+                      top: `${player.y * 100}%`,
+                      fontSize: sceneH * CHAR_HEIGHT * 0.38,
+                      transform: `translate(-50%, -${(sceneH * CHAR_HEIGHT * 0.93).toFixed(0)}px)`,
+                    }}
+                  >
+                    {hat}
+                  </span>
+                )}
+                <img
+                  src={src}
+                  alt={NAMES[character]}
+                  draggable={false}
+                  className="pointer-events-none absolute"
+                  style={{
+                    left: `${player.x * 100}%`,
+                    top: `${player.y * 100}%`,
+                    height: sceneH * CHAR_HEIGHT,
+                    width: "auto",
+                    transform: `translate(-50%, -100%) scaleX(${flip})`,
+                    animation:
+                      reduced || player.moving ? undefined : "nw-idle 2.6s ease-in-out infinite",
+                    filter: "drop-shadow(0 4px 4px rgba(0,0,0,0.2))",
+                  }}
+                />
+              </>
             );
           })()}
         </div>

@@ -49,13 +49,13 @@
   --color-success: var(--success);
   --color-success-foreground: var(--success-foreground);
   --font-sans: "Nunito", ui-rounded, system-ui, sans-serif;
-  --font-display: "Bagel Fat One", "Nunito", ui-rounded, sans-serif;
-  /* Pop theme: hard offset "sticker" shadows */
-  --shadow-sm: 2px 2px 0 var(--ink);
-  --shadow: 3px 3px 0 var(--ink);
-  --shadow-md: 4px 4px 0 var(--ink);
-  --shadow-lg: 5px 5px 0 var(--ink);
-  --shadow-xl: 6px 6px 0 var(--ink);
+  --font-display: "Fredoka", "Nunito", ui-rounded, sans-serif;
+  /* Storybook theme: soft chunky shadows under each card */
+  --shadow-sm: 0 2px 0 rgb(0 0 0 / 0.14);
+  --shadow: 0 3px 0 rgb(0 0 0 / 0.16);
+  --shadow-md: 0 4px 0 rgb(0 0 0 / 0.18);
+  --shadow-lg: 0 5px 0 rgb(0 0 0 / 0.18);
+  --shadow-xl: 0 6px 0 rgb(0 0 0 / 0.18);
   --font-quran: "Amiri Quran", "Noto Naskh Arabic", serif;
   --font-arabic: "Noto Naskh Arabic", "Amiri Quran", serif;
   --color-chart-1: var(--chart-1);
@@ -172,18 +172,32 @@
     font: inherit;
   }
 
-  /* Pop theme: chunky red display headings */
+  /* Storybook theme: rounded red display headings with a white lift */
   h1 {
     font-family: var(--font-display);
-    font-weight: 400;
+    font-weight: 700;
     color: var(--accent);
-    text-shadow: 2px 2px 0 var(--ink);
+    text-shadow:
+      0 2px 0 oklch(1 0 0),
+      0 4px 0 oklch(0.87 0.06 20);
     letter-spacing: 0.01em;
+  }
+  h2 {
+    font-family: var(--font-display);
   }
   h1 :lang(ar),
   h1[lang="ar"] {
     font-family: var(--font-arabic);
     font-weight: 700;
+  }
+
+  /* Calm mode (parent setting): no animation or transition anywhere */
+  [data-calm] *,
+  [data-calm] *::before,
+  [data-calm] *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
   }
 
   /* Pop theme: sun arc behind every screen */
@@ -949,3 +963,9 @@
 .mm-strip { padding: 1.25rem 0 max(1.75rem, env(safe-area-inset-bottom)); }
 .mm-stars { display: flex; align-items: center; justify-content: center; gap: 0.5rem; width: fit-content; max-width: 100%; margin: 0 auto; padding: 0.625rem 1.25rem; border: 3px solid var(--ink); border-radius: 999px; background: var(--card); color: var(--ink); font-weight: 900; box-shadow: 4px 4px 0 var(--ink); }
 @media (prefers-reduced-motion: reduce) { .mm-tile, .mm-book { transition: none; } }
+/* A tile plus its speaker button: tap the picture to play, tap the speaker to hear the name. */
+.mm-cell { position: relative; display: flex; min-width: 0; }
+.mm-cell > .mm-tile, .mm-cell > .mm-book { flex: 1; width: 100%; }
+.mm-hear { position: absolute; top: 0.375rem; right: 0.375rem; z-index: 1; display: grid; place-items: center; width: 2.75rem; height: 2.75rem; border-radius: 999px; border: 2px solid var(--ink); background: var(--card); color: var(--ink); box-shadow: 2px 2px 0 var(--ink); touch-action: manipulation; cursor: pointer; }
+.mm-hear:active { transform: translate(2px, 2px); box-shadow: none; }
+.mm-hear:focus-visible { outline: 4px solid var(--primary); outline-offset: 2px; }
