@@ -46,7 +46,7 @@ async function openHome(page) {
   await page.waitForTimeout(1500);
 }
 
-const TILES = 'h2:has-text("play") + div > div > button:not([aria-label^="Hear"])';
+const TILES = ".mm-cell > button:not(.mm-hear)";
 
 // 1. Home + every tile opens something and throws nothing.
 {
@@ -62,7 +62,7 @@ const TILES = 'h2:has-text("play") + div > div > button:not([aria-label^="Hear"]
     await openHome(t.page);
     await t.page.locator(TILES).nth(i).click();
     await t.page.waitForTimeout(1800);
-    const stillHome = await t.page.locator('h2:has-text("play")').count();
+    const stillHome = await t.page.locator("#mm-games").count();
     const ok = !stillHome && t.errors.length === 0;
     log(ok, `tile: ${names[i]}`, t.errors[0] ?? (stillHome ? "stayed on home" : ""));
     if (!ok) problems.push(`tile ${names[i]}: ${t.errors[0] ?? "stayed on home"}`);
@@ -74,7 +74,7 @@ const TILES = 'h2:has-text("play") + div > div > button:not([aria-label^="Hear"]
 {
   const { ctx, page, errors } = await fresh("talal", 14);
   await openHome(page);
-  await page.getByRole("button", { name: "Star Shop" }).nth(1).click();
+  await page.locator(TILES).filter({ hasText: "Star Shop" }).click();
   await page.getByLabel("Crown, 10 stars").click();
   await page.getByLabel("Wizard hat, 15 stars").click();
   const s = JSON.parse(await page.evaluate(() => localStorage.getItem("star-shop-v1") ?? "{}"));
@@ -101,7 +101,7 @@ const TILES = 'h2:has-text("play") + div > div > button:not([aria-label^="Hear"]
 {
   const { ctx, page, errors } = await fresh();
   await openHome(page);
-  await page.getByRole("button", { name: "Neighborhood" }).nth(1).click();
+  await page.locator(TILES).filter({ hasText: "Neighborhood" }).click();
   await page.waitForTimeout(1500);
   const before = await page.locator('img[alt="Hamad"]').first().boundingBox();
   const right = page.getByRole("button", { name: /right/i }).first();
