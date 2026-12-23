@@ -2,6 +2,8 @@ import { useState } from "react";
 import { ArrowLeft, Star } from "lucide-react";
 import { useActiveChild } from "@/components/family/WhoIsPlaying";
 import { CHILDREN } from "@/lib/childProfiles";
+import hamadIdle from "@/assets/world/characters/hamad-idle.webp";
+import talalIdle from "@/assets/world/characters/talal-idle.webp";
 import { speak } from "@/lib/voice";
 import {
   balance,
@@ -22,6 +24,8 @@ export function StarShop({ earned, onExit }: { earned: number; onExit: () => voi
   const name = CHILDREN.find((c) => c.id === child)?.name ?? "";
   const [shop, setShop] = useState<ShopState>(() => loadShop());
   const [flash, setFlash] = useState<string | null>(null);
+  // A hat he taps but cannot afford yet is tried on for a moment, so he can see what he is saving for.
+  const [tryOn, setTryOn] = useState<string | null>(null);
   const left = balance(earned, shop);
 
   const tap = (item: ShopItem) => {
@@ -37,11 +41,16 @@ export function StarShop({ earned, onExit }: { earned: number; onExit: () => voi
       window.setTimeout(() => setFlash(null), 900);
       void speak(item.ar, "ar");
     } else {
+      if (item.kind === "hat") {
+        setTryOn(item.id);
+        window.setTimeout(() => setTryOn(null), 2500);
+      }
       void speak("ما معك نجوم كفاية", "ar");
     }
   };
 
-  const wornItem = SHOP_ITEMS.find((i) => i.id === shop.worn);
+  const wornItem = SHOP_ITEMS.find((i) => i.id === (tryOn ?? shop.worn));
+  const art = child === "talal" ? talalIdle : child === "hamad" ? hamadIdle : null;
 
   return (
     <main className="mx-auto min-h-screen max-w-3xl px-4 pb-10 pt-6">
@@ -61,11 +70,20 @@ export function StarShop({ earned, onExit }: { earned: number; onExit: () => voi
 
       <section className="mt-5 grid place-items-center rounded-3xl border-[3px] border-[var(--ink)] bg-white p-5 text-center">
         <p className="text-sm font-bold text-muted-foreground">{name}</p>
-        <div className="relative mt-1 text-7xl leading-none">
-          <span className="absolute -top-8 left-1/2 -translate-x-1/2 text-5xl">
-            {wornItem?.emoji ?? ""}
-          </span>
-          🧒
+        <div className="relative mt-1 flex h-44 items-end justify-center">
+          {art ? (
+            <img src={art} alt={name} className="h-40 object-contain" />
+          ) : (
+            <span className="text-8xl leading-none">🧒</span>
+          )}
+          {wornItem && (
+            <span
+              aria-hidden
+              className="pointer-events-none absolute left-1/2 top-0 -translate-x-1/2 text-6xl leading-none"
+            >
+              {wornItem.emoji}
+            </span>
+          )}
         </div>
         <p lang="ar" className="font-arabic mt-3 text-xl">
           دكان النجوم
