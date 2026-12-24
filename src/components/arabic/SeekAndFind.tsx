@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { celebrate, sparkle } from "@/lib/rewards";
 import { ArrowLeft, Volume2, VolumeX } from "lucide-react";
 import { GameButton } from "@/components/game/GameButton";
-import { CLUES, PRAISE, SEEK_SCENES, type SeekMode, type SeekObject, type SeekScene } from "@/data/seekWorld";
+import { CLUES, PRAISE, SEEK_SCENES, type Sea, type SeekMode, type SeekObject, type SeekScene } from "@/data/seekWorld";
 import { kart } from "@/data/kitchenRecipes";
 import { playSeek, preloadSeek, stopSeek, type Piece } from "@/lib/seekAudio";
 
@@ -74,7 +74,20 @@ function ScenePicker({ onExit, onPick }: { onExit: () => void; onPick: (s: SeekS
   );
 }
 
-type Fx = { id: number; x: number; y: number; ok: boolean };
+type Fx = { id: number; x: number; y: number; ok: boolean; ink?: string };
+
+/** A living creature over the background: its sprite frames cycle in place, and an ink squirt plays when found. */
+function SeaLayer({ s, puff }: { s: Sea; puff: boolean }) {
+  const motion = s.anim === "swim" ? "sea-swim" : s.anim === "float" ? "sea-float" : "";
+  return (
+    <div className="pointer-events-none absolute" style={{ left: `${s.x}%`, top: `${s.y}%`, width: `${s.w}%`, aspectRatio: String(s.aspect), transform: "translate(-50%, -50%)" }}>
+      <div className={`h-full w-full ${motion}`}>
+        <div className={`h-full w-full ${s.frames > 1 ? "sea-cycle" : ""}`} style={{ backgroundImage: `url(${s.src})`, backgroundSize: `${s.frames * 100}% 100%` }} />
+      </div>
+      {puff && s.squirt && <div className="sea-squirt absolute inset-0" style={{ backgroundImage: `url(${s.squirt})` }} />}
+    </div>
+  );
+}
 
 function SeekPlay({ scene, onBack }: { scene: SeekScene; onBack: () => void }) {
   const [mode, setMode] = useState<SeekMode>("find");
@@ -82,6 +95,7 @@ function SeekPlay({ scene, onBack }: { scene: SeekScene; onBack: () => void }) {
   const [idx, setIdx] = useState(0);
   const [found, setFound] = useState<string[]>([]);
   const [fx, setFx] = useState<Fx[]>([]);
+  const [puffs, setPuffs] = useState<string[]>([]);
   const [busy, setBusy] = useState(false);
   const [cheer, setCheer] = useState(false);
   const [party, setParty] = useState(false);
@@ -145,9 +159,14 @@ function SeekPlay({ scene, onBack }: { scene: SeekScene; onBack: () => void }) {
       return;
     }
     const b = hitObj.boxes.find((q) => Math.abs(x - q.x) <= q.w / 2 + pad && Math.abs(y - q.y) <= q.h / 2 + pad)!;
-    setFx((f) => [...f, { id, x: b.x, y: b.y, ok: true }]);
+    setFx((f) => [...f, { id, x: b.x, y: b.y, ok: true, ink: hitObj.sea?.ink }]);
     sparkle();
     setTimeout(() => setFx((f) => f.filter((q) => q.id !== id)), 1400);
+    if (hitObj.sea?.squirt) {
+      const oid = hitObj.id;
+      setPuffs((p) => [...p, oid]);
+      setTimeout(() => setPuffs((p) => p.filter((q) => q !== oid)), 1400);
+    }
     setFound((f) => f.includes(hitObj.id) ? f : [...f, hitObj.id]);
     setBusy(true); setCheer(true);
     const s = load(); store({ ...s, found: s.found.includes(`${scene.id}:${hitObj.id}`) ? s.found : [...s.found, `${scene.id}:${hitObj.id}`], challenges: s.challenges + 1 });
@@ -188,11 +207,13 @@ function SeekPlay({ scene, onBack }: { scene: SeekScene; onBack: () => void }) {
         <div className="flex h-full w-full items-center justify-center transition-transform duration-75" style={{ transform: `translate(${view.x}px, ${view.y}px) scale(${view.s})` }}>
           <div data-scene className="relative max-h-full w-full" style={{ aspectRatio: String(scene.ratio), maxWidth: `calc((100dvh - 7rem) * ${scene.ratio})` }}>
             <img src={scene.bg} alt="" draggable={false} className="h-full w-full rounded-2xl object-cover" />
+            {scene.objects.filter((o) => o.sea).map((o) => <SeaLayer key={o.id} s={o.sea!} puff={puffs.includes(o.id)} />)}
             {foundBoxes.flatMap((o) => o.boxes.map((b, i) => (
               <span key={`${o.id}${i}`} className="seek-found pointer-events-none absolute rounded-full" style={{ left: `${b.x - b.w / 2}%`, top: `${b.y - b.h / 2}%`, width: `${b.w}%`, height: `${b.h}%` }} />
             )))}
             {fx.map((f) => f.ok ? (
               <span key={f.id} className="pointer-events-none absolute" style={{ left: `${f.x}%`, top: `${f.y}%` }}>
+                {f.ink && <img src={f.ink} alt="" className="seek-ink absolute left-0 top-0 w-40 max-w-none" />}
                 {Array.from({ length: 10 }, (_, i) => <span key={i} className="seek-spark absolute text-xl" style={{ "--a": `${i * 36}deg` } as React.CSSProperties}>✨</span>)}
               </span>
             ) : (

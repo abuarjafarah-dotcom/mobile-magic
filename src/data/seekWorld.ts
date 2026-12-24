@@ -5,6 +5,16 @@ import marketBg from "@/assets/seek/seek-market.jpg.asset.json";
 import schoolBg from "@/assets/seek/seek-school.jpg.asset.json";
 import voice from "@/assets/seek/seek-voice.mp3.asset.json";
 import { KITCHEN_VOICE } from "@/data/kitchenVoice";
+import oceanBg from "@/assets/seek-ocean/ocean-reef.webp";
+import octopusSwim from "@/assets/seek-ocean/octopus-swim-sheet.webp";
+import octopusCamo from "@/assets/seek-ocean/octopus-camo.webp";
+import squidSwim from "@/assets/seek-ocean/squid-swim-sheet.webp";
+import squidSquirt from "@/assets/seek-ocean/squid-squirt-sheet.webp";
+import inkCloud from "@/assets/seek-ocean/ink-cloud.webp";
+import crabImg from "@/assets/seek-ocean/crab.webp";
+import turtleImg from "@/assets/seek-ocean/turtle.webp";
+import starfishImg from "@/assets/seek-ocean/starfish.webp";
+import fishImg from "@/assets/seek-ocean/fish.webp";
 
 /** One master recording used as an audio sprite: [start, end] seconds. */
 export const SEEK_SPRITE_URL = voice.url;
@@ -19,11 +29,22 @@ export const SEEK_SPRITE: Record<string, [number, number]> = {
 };
 
 export type Box = { x: number; y: number; w: number; h: number }; // % of the image, centre-based
+/**
+ * A living creature drawn over the background (% of the scene, centre-based).
+ * `src` is one image, or a row of `frames` equal cells that the engine steps through.
+ * `aspect` is the width/height of one cell. `squirt` plays once when the object is found;
+ * `ink` is a burst image shown where the find happened.
+ */
+export type Sea = {
+  src: string; frames: number; aspect: number; x: number; y: number; w: number;
+  anim: "swim" | "float" | "still"; squirt?: string; ink?: string;
+};
 export type SeekObject = {
   id: string; ar: string; en: string; boxes: Box[];
   /** sprite key for "وين ...؟"; or a recorded clip URL for the name only */
   ask?: string | undefined; nameClip?: string | undefined;
   colors: string[]; tags: string[]; difficulty: 1 | 2 | 3;
+  sea?: Sea;
 };
 export type SeekMode = "find" | "listen" | "describe" | "color";
 export type Clue = { id: string; ar: string; match: (o: SeekObject) => boolean };
@@ -134,6 +155,32 @@ export const SCHOOL_OBJECTS: SeekObject[] = [
   n("shoe", "حِذَاء", "Shoe", [B(49, 93, 6, 6)], ["pink"], ["wear"], 2),
 ];
 
+const SCENE_RATIO = 1376 / 768;
+/** Hit area for a creature: its drawn box, a little larger so small taps still count. */
+const seaBoxes = (s: Sea): Box[] => [{ x: s.x, y: s.y, w: s.w * 1.15, h: (s.w * SCENE_RATIO) / s.aspect * 1.15 }];
+const sea = (id: string, ar: string, en: string, colors: string[], tags: string[], difficulty: 1 | 2 | 3, s: Sea, boxes?: Box[]): SeekObject =>
+  ({ ...n(id, ar, en, boxes ?? seaBoxes(s), colors, tags, difficulty), sea: s });
+
+export const OCEAN_OBJECTS: SeekObject[] = [
+  sea("octopus", "أُخْطُبُوط", "Octopus", ["purple"], ["sea", "ink"], 1,
+    { src: octopusSwim, frames: 4, aspect: 1.0, x: 27, y: 58, w: 12, anim: "swim", ink: inkCloud }),
+  // Hidden on the grey rock: it only shows when you look closely.
+  sea("octopus-camo", "أُخْطُبُوط مُخْتَبِي", "Hidden octopus", ["brown"], ["sea", "ink"], 3,
+    { src: octopusCamo, frames: 1, aspect: 1.1, x: 8, y: 45, w: 9, anim: "float", ink: inkCloud }),
+  sea("squid", "حُبَّار", "Squid", ["pink"], ["sea", "ink"], 2,
+    { src: squidSwim, frames: 4, aspect: 0.705, x: 45, y: 17, w: 9, anim: "swim", squirt: squidSquirt }),
+  sea("crab", "سَرَطَان", "Crab", ["red"], ["sea"], 1,
+    { src: crabImg, frames: 1, aspect: 1.36, x: 32, y: 88, w: 8, anim: "float" }),
+  sea("turtle", "سُلَحْفَاة", "Turtle", ["green"], ["sea"], 2,
+    { src: turtleImg, frames: 1, aspect: 1.92, x: 38, y: 30, w: 10, anim: "float" }),
+  sea("starfish", "نَجْمَة بَحْر", "Starfish", ["red"], ["sea"], 1,
+    { src: starfishImg, frames: 1, aspect: 1.04, x: 12, y: 84, w: 6, anim: "float" }),
+  sea("fish", "سَمَكَة", "Fish", ["yellow", "blue"], ["sea"], 2,
+    { src: fishImg, frames: 1, aspect: 1.37, x: 70, y: 12, w: 9, anim: "float" }),
+  // The shell is painted into the reef: no sprite, just a hit area over it.
+  n("shell", "صَدَفَة", "Shell", [B(80, 89, 5, 6)], ["white"], ["sea"], 3),
+];
+
 export const CLUES: Record<"describe" | "color", Clue[]> = {
   describe: [
     { id: "cook", ar: "دَوِّر عَلَى إِشِي بِنُطْبُخ فِيه", match: (x) => x.tags.includes("cook") },
@@ -141,6 +188,8 @@ export const CLUES: Record<"describe" | "color", Clue[]> = {
     { id: "fruit", ar: "دَوِّر عَلَى فَاكْهَة", match: (x) => x.tags.includes("fruit") },
     { id: "veg", ar: "دَوِّر عَلَى خُضْرَة", match: (x) => x.tags.includes("veg") },
     { id: "eat", ar: "دَوِّر عَلَى إِشِي بِنُوكُل فِيه", match: (x) => x.tags.includes("eat") },
+    { id: "sea", ar: "دَوِّر عَلَى حَيَوَان بِالبَحْر", match: (x) => x.tags.includes("sea") },
+    { id: "ink", ar: "دَوِّر عَلَى إِشِي بِيِرْمِي حِبْر", match: (x) => x.tags.includes("ink") },
   ],
   color: [
     { id: "red", ar: "دَوِّر عَلَى إِشِي أَحْمَر", match: (x) => x.colors.includes("red") },
@@ -157,6 +206,7 @@ export const SEEK_SCENES: SeekScene[] = [
   { id: "market", ar: "السُّوق", en: "Market", icon: "🛒", bg: marketBg.url, ratio: 1376 / 768, objects: MARKET_OBJECTS, ready: true },
   { id: "garden", ar: "الْحَدِيقَة", en: "Garden", icon: "🌳", bg: gardenBg.url, ratio: 1376 / 768, objects: GARDEN_OBJECTS, ready: true },
   { id: "school", ar: "الْمَدْرَسَة", en: "School", icon: "🏫", bg: schoolBg.url, ratio: 1376 / 768, objects: SCHOOL_OBJECTS, ready: true },
+  { id: "ocean", ar: "الْبَحْر", en: "Ocean", icon: "🐠", bg: oceanBg, ratio: 1376 / 768, objects: OCEAN_OBJECTS, ready: true },
 ];
 
 export const PRAISE = ["shater", "mumtaz", "la2ataha", "bravo", "mashallah"];
