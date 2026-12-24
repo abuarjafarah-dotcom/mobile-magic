@@ -54,6 +54,8 @@ export type SeekScene = {
   id: string; ar: string; en: string; icon: string; bg: string; ratio: number; objects: SeekObject[]; ready: boolean;
   /** "arrows": a steering pad moves a marker over the scene, for children who find taps hard. */
   controls?: "arrows" | undefined;
+  /** Family guides shown in the corners; the one whose turn it is says the fact. */
+  guides?: ("hamad" | "talal" | "yousef")[] | undefined;
   /** Own progress key, so this world never touches the other scenes' progress. */
   saveKey?: string | undefined;
 };
@@ -233,6 +235,7 @@ export const SEEK_SCENES: SeekScene[] = [
 export const OCEAN_SCENE: SeekScene = {
   id: "ocean", ar: "عالم البحار", en: "Ocean World", icon: "🐠", bg: oceanBg, ratio: 1376 / 768,
   objects: OCEAN_OBJECTS, ready: true, controls: "arrows", saveKey: "ocean-world-v1",
+  guides: ["hamad", "talal", "yousef"],
 };
 
 export const PRAISE = ["shater", "mumtaz", "la2ataha", "bravo", "mashallah"];

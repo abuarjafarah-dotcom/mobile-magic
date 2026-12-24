@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { celebrate, sparkle } from "@/lib/rewards";
+import { FamilyCharacter } from "@/components/learn/shared";
 import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, Volume2, VolumeX } from "lucide-react";
 import { GameButton } from "@/components/game/GameButton";
 import { CLUES, PRAISE, SEEK_SCENES, type Sea, type SeekMode, type SeekObject, type SeekScene } from "@/data/seekWorld";
@@ -109,6 +110,7 @@ export function SeekPlay({ scene, onBack }: { scene: SeekScene; onBack: () => vo
   const [found, setFound] = useState<string[]>([]);
   const [fx, setFx] = useState<Fx[]>([]);
   const [puffs, setPuffs] = useState<string[]>([]);
+  const [speaker, setSpeaker] = useState<number | null>(null);
   const [busy, setBusy] = useState(false);
   const [cheer, setCheer] = useState(false);
   const [party, setParty] = useState(false);
@@ -189,6 +191,11 @@ export function SeekPlay({ scene, onBack }: { scene: SeekScene; onBack: () => vo
       setPuffs((p) => [...p, oid]);
       setTimeout(() => setPuffs((p) => p.filter((q) => q !== oid)), 1400);
     }
+    if (scene.guides?.length) {
+      // The next guide in turn says this find's fact.
+      setSpeaker(found.length % scene.guides.length);
+      setTimeout(() => setSpeaker(null), 3500);
+    }
     setFound((f) => f.includes(hitObj.id) ? f : [...f, hitObj.id]);
     setBusy(true); setCheer(true);
     const s = load(saveKey); store({ ...s, found: s.found.includes(`${scene.id}:${hitObj.id}`) ? s.found : [...s.found, `${scene.id}:${hitObj.id}`], challenges: s.challenges + 1 }, saveKey);
@@ -262,8 +269,18 @@ export function SeekPlay({ scene, onBack }: { scene: SeekScene; onBack: () => vo
           </div>
         </div>
 
-        <img src={kart(`cast/hamad-${cheer || party ? "cheer" : "idle"}`)} alt="" className={`pointer-events-none absolute bottom-1 left-1 h-[16%] max-h-28 object-contain -scale-x-100 ${cheer || party ? "seek-hop" : "k-breathe"}`} />
-        <img src={kart(`cast/talal-${cheer || party ? "cheer" : "idle"}`)} alt="" className={`pointer-events-none absolute bottom-1 right-1 h-[16%] max-h-28 object-contain ${cheer || party ? "seek-hop" : "k-breathe"}`} style={{ animationDelay: ".3s" }} />
+        {scene.guides ? (
+          <div className="pointer-events-none absolute bottom-1 left-1 right-1 flex items-end justify-between">
+            {scene.guides.map((g, i) => (
+              <FamilyCharacter key={g} name={g} size="small" className="h-14 w-14" speaking={speaker === i} />
+            ))}
+          </div>
+        ) : (
+          <>
+            <img src={kart(`cast/hamad-${cheer || party ? "cheer" : "idle"}`)} alt="" className={`pointer-events-none absolute bottom-1 left-1 h-[16%] max-h-28 object-contain -scale-x-100 ${cheer || party ? "seek-hop" : "k-breathe"}`} />
+            <img src={kart(`cast/talal-${cheer || party ? "cheer" : "idle"}`)} alt="" className={`pointer-events-none absolute bottom-1 right-1 h-[16%] max-h-28 object-contain ${cheer || party ? "seek-hop" : "k-breathe"}`} style={{ animationDelay: ".3s" }} />
+          </>
+        )}
 
         {scene.controls === "arrows" && (
           // The pad stops pointer events here so a press on it never counts as a tap on the scene.
