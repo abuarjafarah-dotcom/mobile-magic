@@ -45,10 +45,18 @@ export type SeekObject = {
   ask?: string | undefined; nameClip?: string | undefined;
   colors: string[]; tags: string[]; difficulty: 1 | 2 | 3;
   sea?: Sea;
+  /** A short narrated fact said after the name is found (Arabic). */
+  fact?: string;
 };
 export type SeekMode = "find" | "listen" | "describe" | "color";
 export type Clue = { id: string; ar: string; match: (o: SeekObject) => boolean };
-export type SeekScene = { id: string; ar: string; en: string; icon: string; bg: string; ratio: number; objects: SeekObject[]; ready: boolean };
+export type SeekScene = {
+  id: string; ar: string; en: string; icon: string; bg: string; ratio: number; objects: SeekObject[]; ready: boolean;
+  /** "arrows": a steering pad moves a marker over the scene, for children who find taps hard. */
+  controls?: "arrows" | undefined;
+  /** Own progress key, so this world never touches the other scenes' progress. */
+  saveKey?: string | undefined;
+};
 
 const o = (id: string, ar: string, en: string, boxes: Box[], colors: string[], tags: string[], difficulty: 1 | 2 | 3, extra: Partial<SeekObject> = {}): SeekObject =>
   ({ id, ar, en, boxes, colors, tags, difficulty, ask: `q-${id}`, ...extra });
@@ -161,7 +169,7 @@ const seaBoxes = (s: Sea): Box[] => [{ x: s.x, y: s.y, w: s.w * 1.15, h: (s.w * 
 const sea = (id: string, ar: string, en: string, colors: string[], tags: string[], difficulty: 1 | 2 | 3, s: Sea, boxes?: Box[]): SeekObject =>
   ({ ...n(id, ar, en, boxes ?? seaBoxes(s), colors, tags, difficulty), sea: s });
 
-export const OCEAN_OBJECTS: SeekObject[] = [
+const OCEAN_LIST: SeekObject[] = [
   sea("octopus", "أُخْطُبُوط", "Octopus", ["purple"], ["sea", "ink"], 1,
     { src: octopusSwim, frames: 4, aspect: 1.0, x: 27, y: 58, w: 12, anim: "swim", ink: inkCloud }),
   // Hidden on the grey rock: it only shows when you look closely.
@@ -180,6 +188,19 @@ export const OCEAN_OBJECTS: SeekObject[] = [
   // The shell is painted into the reef: no sprite, just a hit area over it.
   n("shell", "صَدَفَة", "Shell", [B(80, 89, 5, 6)], ["white"], ["sea"], 3),
 ];
+
+// Short facts in the style of a nature programme: one line, said after the find.
+const OCEAN_FACTS: Record<string, string> = {
+  octopus: "الأُخْطُبُوط لَهُ تَلَاثَة قُلُوب",
+  "octopus-camo": "الأُخْطُبُوط يِخْتَبِي وِيِتْلَوَّن زَيّ الصَّخْر",
+  squid: "الحُبَّار يِرْمِي حِبْر أَسْوَد لِيِهْرُب",
+  crab: "السَّرَطَان يِمْشِي عَلَى جَنْبُه",
+  turtle: "السُّلَحْفَاة البَحْرِيَّة تِعِيش سِنِين كْتِير",
+  starfish: "نَجْمَة البَحْر مَا عِنْدَهَا دِمَاغ",
+  fish: "السَّمَك يِتَنَفَّس بِالخَيَاشِيم",
+  shell: "الصَّدَفَة بَيْت لِلحَلَزُون البَحْرِي",
+};
+export const OCEAN_OBJECTS: SeekObject[] = OCEAN_LIST.map((x) => ({ ...x, fact: OCEAN_FACTS[x.id] }));
 
 export const CLUES: Record<"describe" | "color", Clue[]> = {
   describe: [
@@ -206,7 +227,12 @@ export const SEEK_SCENES: SeekScene[] = [
   { id: "market", ar: "السُّوق", en: "Market", icon: "🛒", bg: marketBg.url, ratio: 1376 / 768, objects: MARKET_OBJECTS, ready: true },
   { id: "garden", ar: "الْحَدِيقَة", en: "Garden", icon: "🌳", bg: gardenBg.url, ratio: 1376 / 768, objects: GARDEN_OBJECTS, ready: true },
   { id: "school", ar: "الْمَدْرَسَة", en: "School", icon: "🏫", bg: schoolBg.url, ratio: 1376 / 768, objects: SCHOOL_OBJECTS, ready: true },
-  { id: "ocean", ar: "الْبَحْر", en: "Ocean", icon: "🐠", bg: oceanBg, ratio: 1376 / 768, objects: OCEAN_OBJECTS, ready: true },
 ];
+
+/** Its own world on the home screen (عالم البحار), with arrow steering and its own progress. */
+export const OCEAN_SCENE: SeekScene = {
+  id: "ocean", ar: "عالم البحار", en: "Ocean World", icon: "🐠", bg: oceanBg, ratio: 1376 / 768,
+  objects: OCEAN_OBJECTS, ready: true, controls: "arrows", saveKey: "ocean-world-v1",
+};
 
 export const PRAISE = ["shater", "mumtaz", "la2ataha", "bravo", "mashallah"];

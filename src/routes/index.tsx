@@ -68,6 +68,9 @@ const ChessWorld = lazyReload(() =>
 const SeekAndFind = lazyReload(() =>
   import("@/components/arabic/SeekAndFind").then((m) => ({ default: m.SeekAndFind })),
 );
+const OceanWorld = lazyReload(() =>
+  import("@/components/ocean/OceanWorld").then((m) => ({ default: m.OceanWorld })),
+);
 const PalestinianKitchen = lazyReload(() =>
   import("@/components/kitchen/PalestinianKitchen").then((m) => ({
     default: m.PalestinianKitchen,
@@ -275,6 +278,7 @@ type Screen =
   | "ws"
   | "golden"
   | "play"
+  | "ocean"
   | "noorani"
   | "kalam"
   | "hbl"
@@ -630,6 +634,7 @@ function MathAdventure() {
           onStartChess={() => setScreen("chess")}
           onStartWs={() => setScreen("ws")}
           onStartPlay={() => setScreen("play")}
+          onStartOcean={() => setScreen("ocean")}
           onStartHbl={() => setScreen("hbl")}
           onStartShop={() => setScreen("shop")}
           onStartLibrary={() => setScreen("library")}
@@ -832,6 +837,11 @@ function MathAdventure() {
           <SeekAndFind onExit={goHome} />
         </Suspense>
       )}
+      {screen === "ocean" && (
+        <Suspense fallback={null}>
+          <OceanWorld onExit={goHome} />
+        </Suspense>
+      )}
       {screen === "noorani" && (
         <Suspense fallback={null}>
           <NooraniWorld onExit={goHome} />
@@ -975,6 +985,7 @@ function GamePicker({
   onStartChess,
   onStartWs,
   onStartPlay,
+  onStartOcean,
   onStartHbl,
   onStartShop,
   onStartLibrary,
@@ -987,6 +998,7 @@ function GamePicker({
   onStartChess: () => void;
   onStartWs: () => void;
   onStartPlay: () => void;
+  onStartOcean: () => void;
   onStartHbl: () => void;
   onStartShop: () => void;
   stats: Stats;
@@ -1010,6 +1022,7 @@ function GamePicker({
     { label: "Harakat & Tracing", detail: "لعبة الحركات · spin & trace", icon: <span lang="ar" className="font-arabic text-5xl leading-none">كَتَبَ</span>, tone: "sky", action: onStartPlay },
     { label: "Geography", detail: "Explore our world", icon: <Globe2 className="h-12 w-12" />, tone: "mint", action: () => onOpenCategory("geo") },
     { label: "Science World", detail: "عالم العلوم · test & discover", icon: emoji("🔬"), tone: "berry", action: onStartScience },
+    { label: "Ocean World", detail: "عالم البحار · swim & find", icon: emoji("🐠"), tone: "sky", action: onStartOcean },
     { label: "Chess", detail: "Play, learn & challenges", icon: emoji("♟️"), tone: "sky", action: onStartChess },
     { label: "Human Biology Lab", detail: "Anatomy, organs & the body", icon: emoji("🫀"), tone: "sun", action: onStartHbl },
     { label: "Building World", detail: "Build, copy & create", icon: emoji("🧱"), tone: "berry", action: onStartBuild },
@@ -1127,6 +1140,7 @@ const TILE_ARABIC: Record<string, string> = {
   "More to Explore": "اكتشف أكثر",
   "Building World": "عالم البناء",
   "Science World": "عالم العلوم",
+  "Ocean World": "عالم البحار",
   "Palestinian Kitchen": "مطبخنا الفلسطيني",
   Library: "المكتبة",
   Neighborhood: "حيّنا",

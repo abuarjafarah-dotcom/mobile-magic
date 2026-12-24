@@ -1,6 +1,6 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { celebrate, sparkle } from "@/lib/rewards";
-import { ArrowLeft, Volume2, VolumeX } from "lucide-react";
+import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, Volume2, VolumeX } from "lucide-react";
 import { GameButton } from "@/components/game/GameButton";
 import { CLUES, PRAISE, SEEK_SCENES, type Sea, type SeekMode, type SeekObject, type SeekScene } from "@/data/seekWorld";
 import { kart } from "@/data/kitchenRecipes";
@@ -8,8 +8,8 @@ import { playSeek, preloadSeek, stopSeek, type Piece } from "@/lib/seekAudio";
 
 const KEY = "seek-find-v1";
 type Save = { found: string[]; scenes: string[]; challenges: number; stars: number };
-const load = (): Save => { try { return { found: [], scenes: [], challenges: 0, stars: 0, ...JSON.parse(localStorage.getItem(KEY) || "{}") }; } catch { return { found: [], scenes: [], challenges: 0, stars: 0 }; } };
-const store = (s: Save) => { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch { /* ignore */ } };
+const load = (key: string = KEY): Save => { try { return { found: [], scenes: [], challenges: 0, stars: 0, ...JSON.parse(localStorage.getItem(key) || "{}") }; } catch { return { found: [], scenes: [], challenges: 0, stars: 0 }; } };
+const store = (s: Save, key: string = KEY) => { try { localStorage.setItem(key, JSON.stringify(s)); } catch { /* ignore */ } };
 const shuffle = <T,>(a: T[]) => [...a].sort(() => Math.random() - 0.5);
 const SET = 6;
 const MODES: { id: SeekMode; icon: string }[] = [{ id: "find", icon: "🔎" }, { id: "listen", icon: "👂" }, { id: "describe", icon: "💭" }, { id: "color", icon: "🎨" }];
@@ -18,6 +18,8 @@ type Challenge = { targets: string[]; prompt: Piece[]; label: string; reveal: (o
 
 function nameOf(o: SeekObject): Piece { return o.nameClip ? { url: o.nameClip, text: o.ar } : { text: o.ar }; }
 function askOf(o: SeekObject): Piece[] { return o.ask ? [{ sprite: o.ask }] : [{ sprite: "wenha" }, nameOf(o)]; }
+/** After a find: the name, then the fact, if the object has one. */
+function revealOf(o: SeekObject): Piece[] { return [nameOf(o), ...(o.fact ? [{ text: o.fact }] : [])]; }
 
 function makeChallenges(scene: SeekScene, mode: SeekMode): Challenge[] {
   const objs = scene.objects;
@@ -25,13 +27,13 @@ function makeChallenges(scene: SeekScene, mode: SeekMode): Challenge[] {
     return shuffle(objs).slice(0, SET).map((o) => ({
       targets: [o.id], label: mode === "find" ? `وين ${o.ar}؟` : o.ar,
       prompt: mode === "find" ? askOf(o) : [nameOf(o)],
-      reveal: () => [nameOf(o)],
+      reveal: () => revealOf(o),
     }));
   }
   const pool = CLUES[mode].filter((c) => objs.some(c.match));
   return shuffle(pool).concat(shuffle(pool)).slice(0, SET).map((c) => ({
     targets: objs.filter(c.match).map((o) => o.id), label: c.ar, prompt: [{ text: c.ar }],
-    reveal: (o) => [nameOf(o)],
+    reveal: revealOf,
   }));
 }
 
@@ -89,7 +91,18 @@ function SeaLayer({ s, puff }: { s: Sea; puff: boolean }) {
   );
 }
 
-function SeekPlay({ scene, onBack }: { scene: SeekScene; onBack: () => void }) {
+/** One steering button: holding it keeps the marker moving until it is released. */
+function ArrowBtn({ label, icon, onHold, onRelease }: { label: string; icon: ReactNode; onHold: () => void; onRelease: () => void }) {
+  return (
+    <button type="button" aria-label={label} className="flex h-12 w-12 touch-none items-center justify-center rounded-2xl bg-primary/20 active:bg-primary/40"
+      onPointerDown={(e) => { e.preventDefault(); onHold(); }} onPointerUp={onRelease} onPointerLeave={onRelease} onPointerCancel={onRelease}>
+      {icon}
+    </button>
+  );
+}
+
+export function SeekPlay({ scene, onBack }: { scene: SeekScene; onBack: () => void }) {
+  const saveKey = scene.saveKey ?? KEY;
   const [mode, setMode] = useState<SeekMode>("find");
   const [list, setList] = useState(() => makeChallenges(scene, "find"));
   const [idx, setIdx] = useState(0);
@@ -106,12 +119,21 @@ function SeekPlay({ scene, onBack }: { scene: SeekScene; onBack: () => void }) {
   const gesture = useRef({ moved: 0, dist: 0, sx: 0, sy: 0, vs: 1, vx: 0, vy: 0 });
   const fxId = useRef(0);
   const ch = list[idx];
+  // Arrow steering: a marker moves over the scene and "look" checks what is under it.
+  const [cur, setCur] = useState({ x: 50, y: 50 });
+  const curRef = useRef(cur);
+  curRef.current = cur;
+  const repeat = useRef<number | null>(null);
+  const nudge = (dx: number, dy: number) => setCur((c) => ({ x: Math.min(97, Math.max(3, c.x + dx)), y: Math.min(95, Math.max(5, c.y + dy)) }));
+  const stopRepeat = () => { if (repeat.current !== null) { clearInterval(repeat.current); repeat.current = null; } };
+  const holdArrow = (dx: number, dy: number) => { stopRepeat(); nudge(dx, dy); repeat.current = window.setInterval(() => nudge(dx, dy), 110); };
+  useEffect(() => stopRepeat, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   const say = (p: Piece[]) => { if (!muted) return playSeek(p); stopSeek(); return Promise.resolve(); };
 
   useEffect(() => {
-    const s = load(); if (!s.scenes.includes(scene.id)) store({ ...s, scenes: [...s.scenes, scene.id] });
-  }, [scene.id]);
+    const s = load(saveKey); if (!s.scenes.includes(scene.id)) store({ ...s, scenes: [...s.scenes, scene.id] }, saveKey);
+  }, [scene.id]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { if (ch && !party) { const t = setTimeout(() => void say(ch.prompt), idx === 0 ? 2600 : 300); return () => clearTimeout(t); } return undefined; }, [ch, party]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const newSet = (m: SeekMode) => { setMode(m); setList(makeChallenges(scene, m)); setIdx(0); setParty(false); setBusy(false); };
@@ -169,19 +191,34 @@ function SeekPlay({ scene, onBack }: { scene: SeekScene; onBack: () => void }) {
     }
     setFound((f) => f.includes(hitObj.id) ? f : [...f, hitObj.id]);
     setBusy(true); setCheer(true);
-    const s = load(); store({ ...s, found: s.found.includes(`${scene.id}:${hitObj.id}`) ? s.found : [...s.found, `${scene.id}:${hitObj.id}`], challenges: s.challenges + 1 });
+    const s = load(saveKey); store({ ...s, found: s.found.includes(`${scene.id}:${hitObj.id}`) ? s.found : [...s.found, `${scene.id}:${hitObj.id}`], challenges: s.challenges + 1 }, saveKey);
     void say([{ sprite: PRAISE[Math.floor(Math.random() * PRAISE.length)]! }, ...ch.reveal(hitObj)]).then(() => {
       setTimeout(() => {
         setCheer(false);
         if (idx + 1 >= list.length) {
           setParty(true); setBusy(false);
-          const s2 = load(); store({ ...s2, stars: s2.stars + 1 });
+          const s2 = load(saveKey); store({ ...s2, stars: s2.stars + 1 }, saveKey);
           // The shared party (confetti, stars) comes once Teta's lines finish.
           void say([{ sprite: "mashallah" }, { sprite: "next-round" }]).then(() => celebrate({ game: "seek", stars: 3 }));
         } else { setIdx(idx + 1); setBusy(false); }
       }, 700);
     });
   }
+
+  // Keyboard steering mirrors the pad: arrows move, Enter or Space looks.
+  const tapRef = useRef(tap);
+  tapRef.current = tap;
+  useEffect(() => {
+    if (scene.controls !== "arrows") return undefined;
+    const moves: Record<string, [number, number]> = { ArrowLeft: [-3, 0], ArrowRight: [3, 0], ArrowUp: [0, -3], ArrowDown: [0, 3] };
+    const onKey = (e: KeyboardEvent) => {
+      const m = moves[e.key];
+      if (m) { e.preventDefault(); nudge(m[0], m[1]); }
+      else if (e.key === "Enter" || e.key === " ") { e.preventDefault(); tapRef.current(curRef.current.x, curRef.current.y); }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [scene.controls]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const foundBoxes = scene.objects.filter((o) => found.includes(o.id));
 
@@ -219,11 +256,32 @@ function SeekPlay({ scene, onBack }: { scene: SeekScene; onBack: () => void }) {
             ) : (
               <span key={f.id} className="seek-ripple pointer-events-none absolute h-14 w-14 rounded-full border-4 border-card/80" style={{ left: `${f.x}%`, top: `${f.y}%` }} />
             ))}
+            {scene.controls === "arrows" && (
+              <span className="pointer-events-none absolute h-14 w-14 -translate-x-1/2 -translate-y-1/2 rounded-full border-4 border-primary/80 shadow-[0_0_0_4px_rgba(255,255,255,0.5)]" style={{ left: `${cur.x}%`, top: `${cur.y}%` }} />
+            )}
           </div>
         </div>
 
         <img src={kart(`cast/hamad-${cheer || party ? "cheer" : "idle"}`)} alt="" className={`pointer-events-none absolute bottom-1 left-1 h-[16%] max-h-28 object-contain -scale-x-100 ${cheer || party ? "seek-hop" : "k-breathe"}`} />
         <img src={kart(`cast/talal-${cheer || party ? "cheer" : "idle"}`)} alt="" className={`pointer-events-none absolute bottom-1 right-1 h-[16%] max-h-28 object-contain ${cheer || party ? "seek-hop" : "k-breathe"}`} style={{ animationDelay: ".3s" }} />
+
+        {scene.controls === "arrows" && (
+          // The pad stops pointer events here so a press on it never counts as a tap on the scene.
+          <div role="group" aria-label="Steer" className="absolute bottom-2 left-1/2 -translate-x-1/2 rounded-3xl bg-card/90 p-2 shadow-lg"
+            onPointerDown={(e) => e.stopPropagation()} onPointerMove={(e) => e.stopPropagation()} onPointerUp={(e) => { e.stopPropagation(); stopRepeat(); }} onPointerCancel={stopRepeat}>
+            <div className="grid grid-cols-3 gap-1">
+              <span />
+              <ArrowBtn label="Up" icon={<ArrowUp className="h-7 w-7" />} onHold={() => holdArrow(0, -3)} onRelease={stopRepeat} />
+              <span />
+              <ArrowBtn label="Left" icon={<ArrowLeft className="h-7 w-7" />} onHold={() => holdArrow(-3, 0)} onRelease={stopRepeat} />
+              <GameButton tone="sun" className="h-12 w-12 rounded-2xl p-0 text-2xl" onClick={() => tap(cur.x, cur.y)} aria-label="Look here">👀</GameButton>
+              <ArrowBtn label="Right" icon={<ArrowRight className="h-7 w-7" />} onHold={() => holdArrow(3, 0)} onRelease={stopRepeat} />
+              <span />
+              <ArrowBtn label="Down" icon={<ArrowDown className="h-7 w-7" />} onHold={() => holdArrow(0, 3)} onRelease={stopRepeat} />
+              <span />
+            </div>
+          </div>
+        )}
 
         {party && (
           <div className="absolute inset-x-0 bottom-4 flex justify-center">
