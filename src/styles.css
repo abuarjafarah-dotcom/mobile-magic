@@ -872,12 +872,12 @@
 /* Sea creatures: sprite sheets step through their frames; the body drifts in place. */
 .sea-cycle {
   background-repeat: no-repeat;
-  animation: sea-cycle 0.9s steps(4, jump-none) infinite;
+  animation: sea-cycle 2.4s steps(4, jump-none) infinite;
 }
 .sea-squirt {
   background-repeat: no-repeat;
   background-size: 400% 100%;
-  animation: sea-cycle 1.2s steps(4, jump-none) 1 forwards;
+  animation: sea-cycle 2s steps(4, jump-none) 1 forwards;
 }
 @keyframes sea-cycle {
   from {
@@ -888,7 +888,7 @@
   }
 }
 .sea-swim {
-  animation: sea-swim 2.6s ease-in-out infinite;
+  animation: sea-swim 6s ease-in-out infinite;
 }
 @keyframes sea-swim {
   0%,
@@ -900,7 +900,7 @@
   }
 }
 .sea-float {
-  animation: sea-float 3.4s ease-in-out infinite;
+  animation: sea-float 7s ease-in-out infinite;
 }
 @keyframes sea-float {
   0%,

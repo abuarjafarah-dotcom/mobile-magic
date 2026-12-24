@@ -114,10 +114,14 @@ function SeaLayer({ s, id, puff, clock, frozenAt }: { s: Sea; id: string; puff: 
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
   return (
     <div ref={box} className="pointer-events-none absolute" style={{ width: `${s.w}%`, aspectRatio: String(s.aspect), transform: "translate(-50%, -50%)" }}>
-      <div className={`h-full w-full ${motion}`}>
-        <div className={`h-full w-full ${s.frames > 1 ? "sea-cycle" : ""}`} style={{ backgroundImage: `url(${s.src})`, backgroundSize: `${s.frames * 100}% 100%` }} />
-      </div>
-      {puff && s.squirt && <div className="sea-squirt absolute inset-0" style={{ backgroundImage: `url(${s.squirt})` }} />}
+      {/* While the squirt plays it replaces the body, so the creature is never drawn twice. */}
+      {puff && s.squirt && DRIFT ? (
+        <div className="sea-squirt absolute inset-0" style={{ backgroundImage: `url(${s.squirt})` }} />
+      ) : (
+        <div className={`h-full w-full ${motion}`}>
+          <div className={`h-full w-full ${s.frames > 1 ? "sea-cycle" : ""}`} style={{ backgroundImage: `url(${s.src})`, backgroundSize: `${s.frames * 100}% 100%` }} />
+        </div>
+      )}
     </div>
   );
 }
@@ -240,7 +244,7 @@ export function SeekPlay({ scene, onBack }: { scene: SeekScene; onBack: () => vo
     if (hitObj.sea?.squirt) {
       const oid = hitObj.id;
       setPuffs((p) => [...p, oid]);
-      setTimeout(() => setPuffs((p) => p.filter((q) => q !== oid)), 1400);
+      setTimeout(() => setPuffs((p) => p.filter((q) => q !== oid)), 2100);
     }
     if (scene.guides?.length) {
       // The next guide in turn says this find's fact.
