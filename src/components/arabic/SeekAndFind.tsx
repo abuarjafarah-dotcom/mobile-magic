@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { celebrate, sparkle } from "@/lib/rewards";
 import { FamilyCharacter } from "@/components/learn/shared";
 import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, Volume2, VolumeX } from "lucide-react";
@@ -79,11 +79,41 @@ function ScenePicker({ onExit, onPick }: { onExit: () => void; onPick: (s: SeekS
 
 type Fx = { id: number; x: number; y: number; ok: boolean; ink?: string };
 
-/** A living creature over the background: its sprite frames cycle in place, and an ink squirt plays when found. */
-function SeaLayer({ s, puff }: { s: Sea; puff: boolean }) {
+// Reduced motion keeps the creatures where they are; the sprite frames still cycle.
+const DRIFT = typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ? 0 : 1;
+
+/** Where a creature is at time t (seconds). Pure, so taps and the picture always agree. */
+function seaAt(s: Sea, t: number): { x: number; y: number } {
+  const m = s.move;
+  if (!m || !DRIFT) return { x: s.x, y: s.y };
+  const k = (2 * Math.PI) / m.period;
+  return { x: s.x + m.ax * Math.sin(k * t + m.phase), y: s.y + m.ay * Math.sin(k * 1.37 * t + m.phase * 1.6) };
+}
+
+/** A living creature over the background: it wanders calmly, its sprite frames cycle, and an ink squirt plays when found. */
+function SeaLayer({ s, id, puff, clock, frozenAt }: { s: Sea; id: string; puff: boolean; clock: () => number; frozenAt: { current: Record<string, number> } }) {
   const motion = s.anim === "swim" ? "sea-swim" : s.anim === "float" ? "sea-float" : "";
+  const box = useRef<HTMLDivElement>(null);
+  const place = () => {
+    const el = box.current;
+    if (!el) return;
+    const p = seaAt(s, frozenAt.current[id] ?? clock());
+    el.style.left = `${p.x}%`;
+    el.style.top = `${p.y}%`;
+  };
+  useLayoutEffect(() => {
+    place();
+    let raf = 0;
+    const loop = () => {
+      place();
+      // A found creature stops where it was caught, so its ring stays on it.
+      if (frozenAt.current[id] === undefined) raf = requestAnimationFrame(loop);
+    };
+    raf = requestAnimationFrame(loop);
+    return () => cancelAnimationFrame(raf);
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
   return (
-    <div className="pointer-events-none absolute" style={{ left: `${s.x}%`, top: `${s.y}%`, width: `${s.w}%`, aspectRatio: String(s.aspect), transform: "translate(-50%, -50%)" }}>
+    <div ref={box} className="pointer-events-none absolute" style={{ width: `${s.w}%`, aspectRatio: String(s.aspect), transform: "translate(-50%, -50%)" }}>
       <div className={`h-full w-full ${motion}`}>
         <div className={`h-full w-full ${s.frames > 1 ? "sea-cycle" : ""}`} style={{ backgroundImage: `url(${s.src})`, backgroundSize: `${s.frames * 100}% 100%` }} />
       </div>
@@ -111,6 +141,27 @@ export function SeekPlay({ scene, onBack }: { scene: SeekScene; onBack: () => vo
   const [fx, setFx] = useState<Fx[]>([]);
   const [puffs, setPuffs] = useState<string[]>([]);
   const [speaker, setSpeaker] = useState<number | null>(null);
+  // Creatures wander on one clock; a found one freezes where it was caught.
+  const t0 = useRef(performance.now());
+  const clock = () => (performance.now() - t0.current) / 1000;
+  const frozenAt = useRef<Record<string, number>>({});
+  const boxesAt = (o: SeekObject, t: number = frozenAt.current[o.id] ?? clock()): SeekObject["boxes"] => {
+    if (!o.sea) return o.boxes;
+    const p = seaAt(o.sea, t);
+    const dx = p.x - o.sea.x;
+    const dy = p.y - o.sea.y;
+    return o.boxes.map((b) => ({ ...b, x: b.x + dx, y: b.y + dy }));
+  };
+  // The arrow pad can be hidden; tapping the scene always works.
+  const arrowsKey = `${saveKey}-arrows`;
+  const [arrowsOn, setArrowsOn] = useState(() => { try { return localStorage.getItem(arrowsKey) !== "off"; } catch { return true; } });
+  const arrowsRef = useRef(arrowsOn);
+  arrowsRef.current = arrowsOn;
+  const toggleArrows = () => {
+    const next = !arrowsOn;
+    setArrowsOn(next);
+    try { localStorage.setItem(arrowsKey, next ? "on" : "off"); } catch { /* ignore */ }
+  };
   const [busy, setBusy] = useState(false);
   const [cheer, setCheer] = useState(false);
   const [party, setParty] = useState(false);
@@ -169,7 +220,7 @@ export function SeekPlay({ scene, onBack }: { scene: SeekScene; onBack: () => vo
   };
   const wheel = (e: React.WheelEvent) => setView((v) => clamp({ ...v, s: v.s * (e.deltaY < 0 ? 1.15 : 0.87) }));
 
-  const hit = (o: SeekObject, x: number, y: number, pad: number) => o.boxes.some((b) => Math.abs(x - b.x) <= b.w / 2 + pad && Math.abs(y - b.y) <= b.h / 2 + pad);
+  const hit = (o: SeekObject, x: number, y: number, pad: number) => boxesAt(o).some((b) => Math.abs(x - b.x) <= b.w / 2 + pad && Math.abs(y - b.y) <= b.h / 2 + pad);
 
   function tap(x: number, y: number) {
     if (busy || !ch || party) return;
@@ -182,7 +233,7 @@ export function SeekPlay({ scene, onBack }: { scene: SeekScene; onBack: () => vo
       void say([{ sprite: Math.random() < 0.5 ? "wenha" : "dawwer-mneeh" }]);
       return;
     }
-    const b = hitObj.boxes.find((q) => Math.abs(x - q.x) <= q.w / 2 + pad && Math.abs(y - q.y) <= q.h / 2 + pad)!;
+    const b = boxesAt(hitObj).find((q) => Math.abs(x - q.x) <= q.w / 2 + pad && Math.abs(y - q.y) <= q.h / 2 + pad)!;
     setFx((f) => [...f, { id, x: b.x, y: b.y, ok: true, ink: hitObj.sea?.ink }]);
     sparkle();
     setTimeout(() => setFx((f) => f.filter((q) => q.id !== id)), 1400);
@@ -196,6 +247,7 @@ export function SeekPlay({ scene, onBack }: { scene: SeekScene; onBack: () => vo
       setSpeaker(found.length % scene.guides.length);
       setTimeout(() => setSpeaker(null), 3500);
     }
+    if (hitObj.sea) frozenAt.current[hitObj.id] = clock();
     setFound((f) => f.includes(hitObj.id) ? f : [...f, hitObj.id]);
     setBusy(true); setCheer(true);
     const s = load(saveKey); store({ ...s, found: s.found.includes(`${scene.id}:${hitObj.id}`) ? s.found : [...s.found, `${scene.id}:${hitObj.id}`], challenges: s.challenges + 1 }, saveKey);
@@ -219,6 +271,7 @@ export function SeekPlay({ scene, onBack }: { scene: SeekScene; onBack: () => vo
     if (scene.controls !== "arrows") return undefined;
     const moves: Record<string, [number, number]> = { ArrowLeft: [-3, 0], ArrowRight: [3, 0], ArrowUp: [0, -3], ArrowDown: [0, 3] };
     const onKey = (e: KeyboardEvent) => {
+      if (!arrowsRef.current) return;
       const m = moves[e.key];
       if (m) { e.preventDefault(); nudge(m[0], m[1]); }
       else if (e.key === "Enter" || e.key === " ") { e.preventDefault(); tapRef.current(curRef.current.x, curRef.current.y); }
@@ -237,6 +290,9 @@ export function SeekPlay({ scene, onBack }: { scene: SeekScene; onBack: () => vo
           <span className="text-2xl">🔎</span><Volume2 className="h-5 w-5" />
           <span lang="ar" className="truncate font-arabic text-base font-bold opacity-70">{party ? "" : ch?.label}</span>
         </GameButton>
+        {scene.controls === "arrows" && (
+          <GameButton tone={arrowsOn ? "sun" : "neutral"} className="h-11 w-11 shrink-0 rounded-full p-0 text-xl" onClick={toggleArrows} aria-label={arrowsOn ? "Hide arrows" : "Show arrows"} aria-pressed={arrowsOn}>🕹️</GameButton>
+        )}
         <GameButton tone="neutral" className="h-11 w-11 shrink-0 rounded-full p-0" onClick={() => { setMuted((m) => !m); stopSeek(); }} aria-label={muted ? "Sound on" : "Sound off"}>{muted ? <VolumeX className="h-5 w-5" /> : <Volume2 className="h-5 w-5" />}</GameButton>
       </header>
       <div className="flex items-center justify-center gap-1 px-2 pb-1">
@@ -251,8 +307,8 @@ export function SeekPlay({ scene, onBack }: { scene: SeekScene; onBack: () => vo
         <div className="flex h-full w-full items-center justify-center transition-transform duration-75" style={{ transform: `translate(${view.x}px, ${view.y}px) scale(${view.s})` }}>
           <div data-scene className="relative max-h-full w-full" style={{ aspectRatio: String(scene.ratio), maxWidth: `calc((100dvh - 7rem) * ${scene.ratio})` }}>
             <img src={scene.bg} alt="" draggable={false} className="h-full w-full rounded-2xl object-cover" />
-            {scene.objects.filter((o) => o.sea).map((o) => <SeaLayer key={o.id} s={o.sea!} puff={puffs.includes(o.id)} />)}
-            {foundBoxes.flatMap((o) => o.boxes.map((b, i) => (
+            {scene.objects.filter((o) => o.sea).map((o) => <SeaLayer key={o.id} id={o.id} s={o.sea!} puff={puffs.includes(o.id)} clock={clock} frozenAt={frozenAt} />)}
+            {foundBoxes.flatMap((o) => boxesAt(o).map((b, i) => (
               <span key={`${o.id}${i}`} className="seek-found pointer-events-none absolute rounded-full" style={{ left: `${b.x - b.w / 2}%`, top: `${b.y - b.h / 2}%`, width: `${b.w}%`, height: `${b.h}%` }} />
             )))}
             {fx.map((f) => f.ok ? (
@@ -263,7 +319,7 @@ export function SeekPlay({ scene, onBack }: { scene: SeekScene; onBack: () => vo
             ) : (
               <span key={f.id} className="seek-ripple pointer-events-none absolute h-14 w-14 rounded-full border-4 border-card/80" style={{ left: `${f.x}%`, top: `${f.y}%` }} />
             ))}
-            {scene.controls === "arrows" && (
+            {scene.controls === "arrows" && arrowsOn && (
               <span className="pointer-events-none absolute h-14 w-14 -translate-x-1/2 -translate-y-1/2 rounded-full border-4 border-primary/80 shadow-[0_0_0_4px_rgba(255,255,255,0.5)]" style={{ left: `${cur.x}%`, top: `${cur.y}%` }} />
             )}
           </div>
@@ -282,9 +338,10 @@ export function SeekPlay({ scene, onBack }: { scene: SeekScene; onBack: () => vo
           </>
         )}
 
-        {scene.controls === "arrows" && (
+        {scene.controls === "arrows" && arrowsOn && (
           // The pad stops pointer events here so a press on it never counts as a tap on the scene.
-          <div role="group" aria-label="Steer" className="absolute bottom-2 left-1/2 -translate-x-1/2 rounded-3xl bg-card/90 p-2 shadow-lg"
+          // dir="ltr": the page is right-to-left, which would otherwise flip the left and right arrows.
+          <div role="group" aria-label="Steer" dir="ltr" className="absolute bottom-2 left-1/2 -translate-x-1/2 rounded-3xl bg-card/90 p-2 shadow-lg"
             onPointerDown={(e) => e.stopPropagation()} onPointerMove={(e) => e.stopPropagation()} onPointerUp={(e) => { e.stopPropagation(); stopRepeat(); }} onPointerCancel={stopRepeat}>
             <div className="grid grid-cols-3 gap-1">
               <span />

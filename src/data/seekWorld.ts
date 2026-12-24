@@ -38,6 +38,8 @@ export type Box = { x: number; y: number; w: number; h: number }; // % of the im
 export type Sea = {
   src: string; frames: number; aspect: number; x: number; y: number; w: number;
   anim: "swim" | "float" | "still"; squirt?: string; ink?: string;
+  /** Calm wander around (x, y): ax/ay are the drift in % of the scene, period is seconds per lap. */
+  move?: { ax: number; ay: number; period: number; phase: number } | undefined;
 };
 export type SeekObject = {
   id: string; ar: string; en: string; boxes: Box[];
@@ -202,7 +204,21 @@ const OCEAN_FACTS: Record<string, string> = {
   fish: "السَّمَك يِتَنَفَّس بِالخَيَاشِيم",
   shell: "الصَّدَفَة بَيْت لِلحَلَزُون البَحْرِي",
 };
-export const OCEAN_OBJECTS: SeekObject[] = OCEAN_LIST.map((x) => ({ ...x, fact: OCEAN_FACTS[x.id] }));
+// Slow, gentle wandering: long periods and small drift, so children can follow a creature with a tap.
+const OCEAN_MOVES: Record<string, NonNullable<Sea["move"]>> = {
+  octopus: { ax: 9, ay: 4, period: 16, phase: 0.5 },
+  "octopus-camo": { ax: 1, ay: 1, period: 20, phase: 0 },
+  squid: { ax: 22, ay: 7, period: 22, phase: 0 },
+  crab: { ax: 14, ay: 1.5, period: 18, phase: 1 },
+  turtle: { ax: 18, ay: 6, period: 26, phase: 2 },
+  starfish: { ax: 0.5, ay: 0.5, period: 30, phase: 0 },
+  fish: { ax: 16, ay: 4, period: 14, phase: 3 },
+};
+export const OCEAN_OBJECTS: SeekObject[] = OCEAN_LIST.map((x) => ({
+  ...x,
+  fact: OCEAN_FACTS[x.id],
+  ...(x.sea ? { sea: { ...x.sea, move: OCEAN_MOVES[x.id] } } : {}),
+}));
 
 export const CLUES: Record<"describe" | "color", Clue[]> = {
   describe: [
