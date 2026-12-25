@@ -203,7 +203,7 @@ import hamadAsset from "@/assets/hamad.jpg.asset.json";
 import talalAsset from "@/assets/talal.jpg.asset.json";
 import yousefAsset from "@/assets/yousef.jpg.asset.json";
 import mosqueIcon from "@/assets/salah/mosque-icon.webp";
-import nooraniGarden from "@/assets/noorani/garden.webp";
+import oceanReef from "@/assets/seek-ocean/ocean-reef.webp";
 import goldenBeadIcon from "@/assets/golden-workshop/unit-bead.webp";
 import hamadIdle from "@/assets/kitchen/cast/hamad-idle.png";
 import talalIdle from "@/assets/kitchen/cast/talal-idle.png";
@@ -1023,6 +1023,7 @@ function GamePicker({
     { label: "Geography", detail: "Explore our world", icon: <Globe2 className="h-12 w-12" />, tone: "mint", action: () => onOpenCategory("geo") },
     { label: "Science World", detail: "عالم العلوم · test & discover", icon: emoji("🔬"), tone: "berry", action: onStartScience },
     { label: "Ocean World", detail: "عالم البحار · swim & find", icon: emoji("🐠"), tone: "sky", action: onStartOcean },
+    { label: "Garden of Light", detail: "حديقة النور · Noorani Qaida", icon: emoji("🌳"), tone: "mint", action: onStartNoorani },
     { label: "Chess", detail: "Play, learn & challenges", icon: emoji("♟️"), tone: "sky", action: onStartChess },
     { label: "Human Biology Lab", detail: "Anatomy, organs & the body", icon: emoji("🫀"), tone: "sun", action: onStartHbl },
     { label: "Building World", detail: "Build, copy & create", icon: emoji("🧱"), tone: "berry", action: onStartBuild },
@@ -1055,15 +1056,15 @@ function GamePicker({
           <p className="mm-kicker">Learn with Hamad &amp; Talal</p>
           <h1 className="mm-wordmark">Choose an adventure</h1>
           <FamilyStrip className="mm-family mt-3" />
-          <button type="button" className="mm-feature" onClick={onStartNoorani} aria-label="Play Garden of Light, Noorani Qaida">
+          <button type="button" className="mm-feature" onClick={() => { markStep("pick"); onStartOcean(); }} aria-label="Play Ocean World">
             <span className="mm-feature-art">
-              <img src={nooraniGarden} alt="" className="h-full w-full object-cover" />
+              <img src={oceanReef} alt="" className="h-full w-full object-cover" />
               <span className="mm-sticker">Featured</span>
             </span>
             <span className="mm-feature-meta">
-              <b>Garden of Light</b>
+              <b>Ocean World</b>
               <span>
-                <span lang="ar" className="font-arabic">حديقة النور</span> · Noorani Qaida · Play now
+                <span lang="ar" className="font-arabic">عالم البحار</span> · Swim &amp; find · Play now
               </span>
             </span>
           </button>
@@ -1141,6 +1142,7 @@ const TILE_ARABIC: Record<string, string> = {
   "Building World": "عالم البناء",
   "Science World": "عالم العلوم",
   "Ocean World": "عالم البحار",
+  "Garden of Light": "حديقة النور",
   "Palestinian Kitchen": "مطبخنا الفلسطيني",
   Library: "المكتبة",
   Neighborhood: "حيّنا",
