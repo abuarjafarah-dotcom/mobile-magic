@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Star } from "lucide-react";
+import { Check, Star } from "lucide-react";
 import hamadIdle from "@/assets/kitchen/cast/hamad-idle.png";
 import talalIdle from "@/assets/kitchen/cast/talal-idle.png";
 import yousefHappy from "@/assets/science/yousef-happy.png";
@@ -137,6 +137,52 @@ export function WhoIsPlayingStrip({ active }: { active: ChildId | null }) {
           );
         })}
       </div>
+    </div>
+  );
+}
+
+// Top of the home screen: one tap switches between the two older boys.
+// Faces first; the check mark and ring show who is playing without relying on color.
+export function PlayerSwitch({ active }: { active: ChildId | null }) {
+  return (
+    <div
+      className="mx-auto mb-3 grid max-w-[26rem] grid-cols-2 gap-3"
+      role="group"
+      aria-label="Who is playing?"
+    >
+      {CHILDREN.filter((c) => c.id !== "yousef").map((c) => {
+        const on = active === c.id;
+        return (
+          <button
+            key={c.id}
+            type="button"
+            aria-pressed={on}
+            aria-label={c.name}
+            onClick={() => pick(c.id)}
+            className={`relative flex min-h-16 touch-manipulation items-center gap-2 rounded-full border-[3px] border-[#2B1B4A] p-1.5 pr-3 text-[#2B1B4A] focus-visible:outline-4 focus-visible:outline-offset-4 focus-visible:outline-[#2B1B4A] ${
+              on ? "bg-[#FFC930] shadow-[3px_3px_0_#2B1B4A]" : "bg-white active:translate-y-0.5"
+            }`}
+          >
+            <span
+              className="grid h-12 w-12 shrink-0 place-items-end justify-center overflow-hidden rounded-full"
+              style={{ background: CARD_ART[c.id] }}
+            >
+              <img
+                src={FACES[c.id]}
+                alt=""
+                draggable={false}
+                className="h-11 w-auto object-contain"
+              />
+            </span>
+            <span className="font-display text-xl font-bold leading-none">{c.name}</span>
+            {on && (
+              <span className="ml-auto grid h-7 w-7 shrink-0 place-items-center rounded-full bg-[#2B1B4A] text-white">
+                <Check className="h-5 w-5" strokeWidth={4} aria-hidden="true" />
+              </span>
+            )}
+          </button>
+        );
+      })}
     </div>
   );
 }

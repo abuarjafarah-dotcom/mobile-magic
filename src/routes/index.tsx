@@ -210,6 +210,7 @@ import talalIdle from "@/assets/kitchen/cast/talal-idle.png";
 import yousefHappy from "@/assets/science/yousef-happy.png";
 import { FamilyStrip } from "@/components/family/FamilyStrip";
 import {
+  PlayerSwitch,
   useActiveChild,
   WhoIsPlayingGate,
   WhoIsPlayingStrip,
@@ -1053,6 +1054,7 @@ function GamePicker({
     <div className="mm-home">
       <header className="mm-hero">
         <div className="mm-wrap">
+          <PlayerSwitch active={activeChild} />
           <p className="mm-kicker">Learn with Hamad &amp; Talal</p>
           <h1 className="mm-wordmark">Choose an adventure</h1>
           <FamilyStrip className="mm-family mt-3" />
