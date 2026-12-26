@@ -49,9 +49,12 @@ export type SeekObject = {
   sea?: Sea;
   /** A short narrated fact said after the name is found (Arabic). */
   fact?: string;
+  enFact?: string | undefined;
+  /** A first-person clue for the "Who am I?" guessing game. */
+  enRiddle?: string | undefined;
 };
 export type SeekMode = "find" | "listen" | "describe" | "color";
-export type Clue = { id: string; ar: string; match: (o: SeekObject) => boolean };
+export type Clue = { id: string; ar: string; en: string; match: (o: SeekObject) => boolean };
 export type SeekScene = {
   id: string; ar: string; en: string; icon: string; bg: string; ratio: number; objects: SeekObject[]; ready: boolean;
   /** "arrows": a steering pad moves a marker over the scene, for children who find taps hard. */
@@ -60,6 +63,10 @@ export type SeekScene = {
   guides?: ("hamad" | "talal" | "yousef")[] | undefined;
   /** Own progress key, so this world never touches the other scenes' progress. */
   saveKey?: string | undefined;
+  /** "en": speak and label this scene in English. Unset means Arabic. */
+  lang?: "en" | undefined;
+  /** The picture never zooms or moves, so repeated taps stay taps. */
+  locked?: boolean | undefined;
 };
 
 const o = (id: string, ar: string, en: string, boxes: Box[], colors: string[], tags: string[], difficulty: 1 | 2 | 3, extra: Partial<SeekObject> = {}): SeekObject =>
@@ -175,22 +182,22 @@ const sea = (id: string, ar: string, en: string, colors: string[], tags: string[
 
 const OCEAN_LIST: SeekObject[] = [
   sea("octopus", "أُخْطُبُوط", "Octopus", ["purple"], ["sea", "ink"], 1,
-    { src: octopusSwim, frames: 4, aspect: 1.0, x: 27, y: 58, w: 12, anim: "swim", ink: inkCloud }),
+    { src: octopusSwim, frames: 4, aspect: 1.0, x: 24, y: 58, w: 16, anim: "swim", ink: inkCloud }),
   // Hidden on the grey rock: it only shows when you look closely.
   sea("octopus-camo", "أُخْطُبُوط مُخْتَبِي", "Hidden octopus", ["brown"], ["sea", "ink"], 3,
-    { src: octopusCamo, frames: 1, aspect: 1.1, x: 8, y: 45, w: 9, anim: "float", ink: inkCloud }),
+    { src: octopusCamo, frames: 1, aspect: 1.1, x: 9, y: 46, w: 13, anim: "float", ink: inkCloud }),
   sea("squid", "حُبَّار", "Squid", ["pink"], ["sea", "ink"], 2,
-    { src: squidSwim, frames: 4, aspect: 0.705, x: 45, y: 17, w: 9, anim: "swim", squirt: squidSquirt }),
+    { src: squidSwim, frames: 4, aspect: 0.705, x: 45, y: 40, w: 12, anim: "swim", squirt: squidSquirt }),
   sea("crab", "سَرَطَان", "Crab", ["red"], ["sea"], 1,
-    { src: crabImg, frames: 1, aspect: 1.36, x: 32, y: 88, w: 8, anim: "float" }),
+    { src: crabImg, frames: 1, aspect: 1.36, x: 36, y: 86, w: 12, anim: "float" }),
   sea("turtle", "سُلَحْفَاة", "Turtle", ["green"], ["sea"], 2,
-    { src: turtleImg, frames: 1, aspect: 1.92, x: 38, y: 30, w: 10, anim: "float" }),
+    { src: turtleImg, frames: 1, aspect: 1.92, x: 67, y: 52, w: 15, anim: "float" }),
   sea("starfish", "نَجْمَة بَحْر", "Starfish", ["red"], ["sea"], 1,
-    { src: starfishImg, frames: 1, aspect: 1.04, x: 12, y: 84, w: 6, anim: "float" }),
+    { src: starfishImg, frames: 1, aspect: 1.04, x: 11, y: 84, w: 10, anim: "float" }),
   sea("fish", "سَمَكَة", "Fish", ["yellow", "blue"], ["sea"], 2,
-    { src: fishImg, frames: 1, aspect: 1.37, x: 70, y: 12, w: 9, anim: "float" }),
+    { src: fishImg, frames: 1, aspect: 1.37, x: 72, y: 27, w: 13, anim: "float" }),
   // The shell is painted into the reef: no sprite, just a hit area over it.
-  n("shell", "صَدَفَة", "Shell", [B(80, 89, 5, 6)], ["white"], ["sea"], 3),
+  n("shell", "صَدَفَة", "Shell", [B(80, 89, 9, 12)], ["white"], ["sea"], 3),
 ];
 
 // Short facts in the style of a nature programme: one line, said after the find.
@@ -204,38 +211,60 @@ const OCEAN_FACTS: Record<string, string> = {
   fish: "السَّمَك يِتَنَفَّس بِالخَيَاشِيم",
   shell: "الصَّدَفَة بَيْت لِلحَلَزُون البَحْرِي",
 };
+const OCEAN_FACTS_EN: Record<string, string> = {
+  octopus: "An octopus has three hearts.",
+  "octopus-camo": "An octopus can hide by changing color, just like the rocks.",
+  squid: "A squid squirts black ink so it can get away.",
+  crab: "A crab walks sideways.",
+  turtle: "Sea turtles live for many years.",
+  starfish: "A starfish has no brain.",
+  fish: "Fish breathe with their gills.",
+  shell: "A shell is a home for a sea snail.",
+};
+const OCEAN_RIDDLES_EN: Record<string, string> = {
+  octopus: "I have eight arms and three hearts.",
+  "octopus-camo": "I change color to hide on the rocks.",
+  squid: "I am long and pink, and I squirt ink to get away.",
+  crab: "I walk sideways and I have two claws.",
+  turtle: "I carry a hard shell and I swim with flippers.",
+  starfish: "I have five arms and no brain.",
+  fish: "I have scales, fins and a tail.",
+  shell: "I am a little home for a sea snail.",
+};
 // Slow, gentle wandering: long periods and small drift, so children can follow a creature with a tap.
 const OCEAN_MOVES: Record<string, NonNullable<Sea["move"]>> = {
   octopus: { ax: 9, ay: 4, period: 16, phase: 0.5 },
   "octopus-camo": { ax: 1, ay: 1, period: 20, phase: 0 },
-  squid: { ax: 22, ay: 7, period: 22, phase: 0 },
-  crab: { ax: 14, ay: 1.5, period: 18, phase: 1 },
-  turtle: { ax: 18, ay: 6, period: 26, phase: 2 },
+  squid: { ax: 12, ay: 5, period: 22, phase: 0 },
+  crab: { ax: 12, ay: 1.5, period: 18, phase: 1 },
+  turtle: { ax: 14, ay: 4, period: 26, phase: 2 },
   starfish: { ax: 0.5, ay: 0.5, period: 30, phase: 0 },
   fish: { ax: 16, ay: 4, period: 14, phase: 3 },
 };
 export const OCEAN_OBJECTS: SeekObject[] = OCEAN_LIST.map((x) => ({
   ...x,
   fact: OCEAN_FACTS[x.id],
-  ...(x.sea ? { sea: { ...x.sea, move: OCEAN_MOVES[x.id] } } : {}),
+  enFact: OCEAN_FACTS_EN[x.id],
+  enRiddle: OCEAN_RIDDLES_EN[x.id],
+  ...(x.sea ? { sea: { ...x.sea, ink: inkCloud, move: OCEAN_MOVES[x.id] } } : {}),
 }));
 
 export const CLUES: Record<"describe" | "color", Clue[]> = {
   describe: [
-    { id: "cook", ar: "دَوِّر عَلَى إِشِي بِنُطْبُخ فِيه", match: (x) => x.tags.includes("cook") },
-    { id: "drink", ar: "دَوِّر عَلَى إِشِي بِنِشْرَب فِيه", match: (x) => x.tags.includes("drink") },
-    { id: "fruit", ar: "دَوِّر عَلَى فَاكْهَة", match: (x) => x.tags.includes("fruit") },
-    { id: "veg", ar: "دَوِّر عَلَى خُضْرَة", match: (x) => x.tags.includes("veg") },
-    { id: "eat", ar: "دَوِّر عَلَى إِشِي بِنُوكُل فِيه", match: (x) => x.tags.includes("eat") },
-    { id: "sea", ar: "دَوِّر عَلَى حَيَوَان بِالبَحْر", match: (x) => x.tags.includes("sea") },
-    { id: "ink", ar: "دَوِّر عَلَى إِشِي بِيِرْمِي حِبْر", match: (x) => x.tags.includes("ink") },
+    { id: "cook", en: "Find something we cook with", ar: "دَوِّر عَلَى إِشِي بِنُطْبُخ فِيه", match: (x) => x.tags.includes("cook") },
+    { id: "drink", en: "Find something we drink from", ar: "دَوِّر عَلَى إِشِي بِنِشْرَب فِيه", match: (x) => x.tags.includes("drink") },
+    { id: "fruit", en: "Find a fruit", ar: "دَوِّر عَلَى فَاكْهَة", match: (x) => x.tags.includes("fruit") },
+    { id: "veg", en: "Find a vegetable", ar: "دَوِّر عَلَى خُضْرَة", match: (x) => x.tags.includes("veg") },
+    { id: "eat", en: "Find something we eat with", ar: "دَوِّر عَلَى إِشِي بِنُوكُل فِيه", match: (x) => x.tags.includes("eat") },
+    { id: "sea", en: "Find a sea animal", ar: "دَوِّر عَلَى حَيَوَان بِالبَحْر", match: (x) => x.tags.includes("sea") },
+    { id: "ink", en: "Find an animal that squirts ink", ar: "دَوِّر عَلَى إِشِي بِيِرْمِي حِبْر", match: (x) => x.tags.includes("ink") },
   ],
   color: [
-    { id: "red", ar: "دَوِّر عَلَى إِشِي أَحْمَر", match: (x) => x.colors.includes("red") },
-    { id: "green", ar: "دَوِّر عَلَى إِشِي أَخْضَر", match: (x) => x.colors.includes("green") },
-    { id: "yellow", ar: "دَوِّر عَلَى إِشِي أَصْفَر", match: (x) => x.colors.includes("yellow") },
-    { id: "purple", ar: "دَوِّر عَلَى إِشِي بَنَفْسَجِي", match: (x) => x.colors.includes("purple") },
-    { id: "white", ar: "دَوِّر عَلَى إِشِي أَبْيَض", match: (x) => x.colors.includes("white") },
+    { id: "red", en: "Find something red", ar: "دَوِّر عَلَى إِشِي أَحْمَر", match: (x) => x.colors.includes("red") },
+    { id: "green", en: "Find something green", ar: "دَوِّر عَلَى إِشِي أَخْضَر", match: (x) => x.colors.includes("green") },
+    { id: "yellow", en: "Find something yellow", ar: "دَوِّر عَلَى إِشِي أَصْفَر", match: (x) => x.colors.includes("yellow") },
+    { id: "purple", en: "Find something purple", ar: "دَوِّر عَلَى إِشِي بَنَفْسَجِي", match: (x) => x.colors.includes("purple") },
+    { id: "white", en: "Find something white", ar: "دَوِّر عَلَى إِشِي أَبْيَض", match: (x) => x.colors.includes("white") },
   ],
 };
 
@@ -252,6 +281,9 @@ export const OCEAN_SCENE: SeekScene = {
   id: "ocean", ar: "عالم البحار", en: "Ocean World", icon: "🐠", bg: oceanBg, ratio: 1376 / 768,
   objects: OCEAN_OBJECTS, ready: true, controls: "arrows", saveKey: "ocean-world-v1",
   guides: ["hamad", "talal", "yousef"],
+  // English for now, until there are good Arabic recordings. Delete this line to go back to Arabic.
+  lang: "en",
+  locked: true,
 };
 
 export const PRAISE = ["shater", "mumtaz", "la2ataha", "bravo", "mashallah"];

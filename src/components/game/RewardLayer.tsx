@@ -60,7 +60,8 @@ export function RewardLayer({
       const kid = childRef.current;
       const line =
         kid && Math.random() < 0.6 ? NAME_PRAISE[kid] : (randomPhrase("praise") ?? "praise-01");
-      window.setTimeout(() => void sayPhrase(line, "ar"), 700);
+      // A game speaking another language says its own praise.
+      if (!d.silent) window.setTimeout(() => void sayPhrase(line, "ar"), 700);
     };
     const onSparkle = (e: Event) => {
       const d = (e as CustomEvent<SparkleDetail>).detail;

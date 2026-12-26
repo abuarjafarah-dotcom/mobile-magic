@@ -874,6 +874,17 @@
   background-repeat: no-repeat;
   animation: sea-cycle 2.4s steps(4, jump-none) infinite;
 }
+.sea-wiggle {
+  animation: sea-wiggle 0.45s ease-in-out 2;
+}
+@keyframes sea-wiggle {
+  25% {
+    transform: rotate(-14deg) scale(1.18);
+  }
+  75% {
+    transform: rotate(14deg) scale(1.18);
+  }
+}
 .sea-squirt {
   background-repeat: no-repeat;
   background-size: 400% 100%;

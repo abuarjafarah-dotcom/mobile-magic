@@ -1,5 +1,6 @@
 import { SEEK_SPRITE, SEEK_SPRITE_URL } from "@/data/seekWorld";
 import { speakArabic, stopArabicVoice } from "@/lib/arabicVoice";
+import { speakEnglish } from "@/lib/voice";
 
 let el: HTMLAudioElement | null = null;
 let req = 0;
@@ -18,7 +19,7 @@ export function stopSeek() {
   stopArabicVoice();
 }
 
-export type Piece = { sprite: string } | { url: string; text: string } | { text: string };
+export type Piece = { sprite: string } | { url: string; text: string } | { text: string } | { en: string };
 
 function playSprite(key: string, id: number) {
   return new Promise<void>((resolve) => {
@@ -43,6 +44,7 @@ export async function playSeek(pieces: Piece[]) {
   for (const p of pieces) {
     if (id !== req) return;
     if ("sprite" in p) await playSprite(p.sprite, id);
+    else if ("en" in p) await speakEnglish(p.en);
     else await speakArabic(p.text, "url" in p ? p.url : undefined);
   }
 }

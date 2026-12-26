@@ -11,7 +11,7 @@
  * drown out the rest.
  */
 
-export type CelebrateDetail = { game: string; stars: number; onAgain?: () => void };
+export type CelebrateDetail = { game: string; stars: number; onAgain?: () => void; silent?: boolean };
 export type SparkleDetail = { x: number; y: number; stars: number };
 
 export const CELEBRATE_EVENT = "mm-celebrate";
@@ -50,7 +50,7 @@ export function payForRound(game: string, stars: number): number {
 }
 
 /** End of a round: big celebration and stars. */
-export function celebrate(detail: { game: string; stars?: number; onAgain?: () => void }) {
+export function celebrate(detail: { game: string; stars?: number; onAgain?: () => void; silent?: boolean }) {
   if (typeof window === "undefined") return;
   const stars = payForRound(detail.game, Math.max(0, Math.round(detail.stars ?? 3)));
   window.dispatchEvent(

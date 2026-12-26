@@ -230,6 +230,7 @@ import {
   setLimitMinutes,
 } from "@/lib/familySettings";
 import { speak, stopVoice } from "@/lib/voice";
+import { unlockVoice } from "@/lib/arabicRecite";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -635,7 +636,10 @@ function MathAdventure() {
           onStartChess={() => setScreen("chess")}
           onStartWs={() => setScreen("ws")}
           onStartPlay={() => setScreen("play")}
-          onStartOcean={() => setScreen("ocean")}
+          onStartOcean={() => {
+            unlockVoice();
+            setScreen("ocean");
+          }}
           onStartHbl={() => setScreen("hbl")}
           onStartShop={() => setScreen("shop")}
           onStartLibrary={() => setScreen("library")}
