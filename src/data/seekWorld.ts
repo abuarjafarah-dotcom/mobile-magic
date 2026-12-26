@@ -14,7 +14,7 @@ import inkCloud from "@/assets/seek-ocean/ink-cloud.webp";
 import crabImg from "@/assets/seek-ocean/crab.webp";
 import turtleImg from "@/assets/seek-ocean/turtle.webp";
 import starfishImg from "@/assets/seek-ocean/starfish.webp";
-import fishImg from "@/assets/seek-ocean/fish.webp";
+import fishSwim from "@/assets/seek-ocean/fish-swim-sheet.webp";
 
 /** One master recording used as an audio sprite: [start, end] seconds. */
 export const SEEK_SPRITE_URL = voice.url;
@@ -195,7 +195,7 @@ const OCEAN_LIST: SeekObject[] = [
   sea("starfish", "نَجْمَة بَحْر", "Starfish", ["red"], ["sea"], 1,
     { src: starfishImg, frames: 1, aspect: 1.04, x: 11, y: 84, w: 10, anim: "float" }),
   sea("fish", "سَمَكَة", "Fish", ["yellow", "blue"], ["sea"], 2,
-    { src: fishImg, frames: 1, aspect: 1.37, x: 72, y: 27, w: 13, anim: "float" }),
+    { src: fishSwim, frames: 4, aspect: 1.37, x: 72, y: 27, w: 13, anim: "float" }),
   // The shell is painted into the reef: no sprite, just a hit area over it.
   n("shell", "صَدَفَة", "Shell", [B(80, 89, 9, 12)], ["white"], ["sea"], 3),
 ];
