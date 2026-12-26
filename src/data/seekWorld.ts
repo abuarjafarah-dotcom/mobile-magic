@@ -246,7 +246,7 @@ export const OCEAN_OBJECTS: SeekObject[] = OCEAN_LIST.map((x) => ({
   fact: OCEAN_FACTS[x.id],
   enFact: OCEAN_FACTS_EN[x.id],
   enRiddle: OCEAN_RIDDLES_EN[x.id],
-  ...(x.sea ? { sea: { ...x.sea, ink: inkCloud, move: OCEAN_MOVES[x.id] } } : {}),
+  ...(x.sea ? { sea: { ...x.sea, move: OCEAN_MOVES[x.id] } } : {}),
 }));
 
 export const CLUES: Record<"describe" | "color", Clue[]> = {

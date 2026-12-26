@@ -3,7 +3,7 @@
  * - Built files, art, audio and fonts: cache first, filled as they are used
  *   and in bulk by the "Download for offline" button (cache mm-pack-v1).
  * Bump VERSION to drop the old caches on the next visit. */
-const VERSION = "v1";
+const VERSION = "v2";
 const SHELL = `mm-shell-${VERSION}`;
 const RUNTIME = `mm-rt-${VERSION}`;
 const PACK = "mm-pack-v1"; // filled from the page; kept across versions on purpose
@@ -76,6 +76,22 @@ async function assetFirst(req) {
   return res;
 }
 
+// Sound from another site (Qur'an recitations). The browser cannot tell us whether such an answer is
+// whole, partial or an error, so it is never saved while playing: a bad copy would stay silent for good.
+async function remoteMedia(req) {
+  const cache = await caches.open(PACK); // only the "offline" download
+  const hit = await cache.match(req.url, { ignoreVary: true });
+  if (hit && hit.type !== "opaque") {
+    const range = req.headers.get("range");
+    return range ? rangeFrom(hit, range) : hit;
+  }
+  try {
+    return await fetch(req);
+  } catch {
+    return hit || Response.error();
+  }
+}
+
 async function staleWhileRevalidate(req) {
   const cache = await caches.open(RUNTIME);
   const hit = await cache.match(req);
@@ -98,5 +114,7 @@ self.addEventListener("fetch", (e) => {
   if (req.mode === "navigate") return void e.respondWith(navigate(req));
   if (/(^|\.)(fonts\.googleapis|fonts\.gstatic)\.com$/.test(url.hostname))
     return void e.respondWith(staleWhileRevalidate(req));
+  const media = req.destination === "audio" || req.destination === "video" || req.headers.has("range");
+  if (media && url.origin !== self.location.origin) return void e.respondWith(remoteMedia(req));
   e.respondWith(assetFirst(req));
 });
