@@ -366,7 +366,7 @@ export function SeekPlay({ scene, onBack }: { scene: SeekScene; onBack: () => vo
     <main className={`flex h-[100dvh] flex-col bg-background ${scene.locked ? "touch-none select-none overscroll-none [-webkit-touch-callout:none]" : ""}`} dir="rtl">
       <header className="flex items-center gap-2 p-2 pr-16">
         <GameButton tone="neutral" className="h-11 w-11 shrink-0 rounded-full p-0" onClick={onBack} aria-label="Back"><ArrowLeft className="h-5 w-5 rotate-180" /></GameButton>
-        <GameButton tone="sun" className="flex min-h-11 flex-1 items-center justify-center gap-2 rounded-full px-3" onClick={() => ch && void say(ch.prompt)} aria-label="Hear again">
+        <GameButton tone="sun" className="flex min-h-11 min-w-0 flex-1 items-center justify-center gap-2 rounded-full px-3" onClick={() => ch && void say(ch.prompt)} aria-label="Hear again">
           <span className="text-2xl">🔎</span><Volume2 className="h-5 w-5" />
           <span lang={english ? "en" : "ar"} dir={english ? "ltr" : "rtl"} className={`truncate text-base font-bold opacity-70 ${english ? "" : "font-arabic"}`}>{party ? "" : ch?.label}</span>
         </GameButton>
@@ -393,7 +393,7 @@ export function SeekPlay({ scene, onBack }: { scene: SeekScene; onBack: () => vo
             )))}
             {fx.map((f) => f.ok ? (
               <span key={f.id} className="pointer-events-none absolute" style={{ left: `${f.x}%`, top: `${f.y}%` }}>
-                {f.ink && <img src={f.ink} alt="" className="seek-ink absolute left-0 top-0 w-40 max-w-none" />}
+                {f.ink && <img src={f.ink} alt="" className={`seek-ink absolute left-0 top-0 max-w-none ${scene.locked ? "w-24" : "w-40"}`} />}
                 {!f.quiet && Array.from({ length: 10 }, (_, i) => <span key={i} className="seek-spark absolute text-xl" style={{ "--a": `${i * 36}deg` } as React.CSSProperties}>✨</span>)}
               </span>
             ) : (

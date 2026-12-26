@@ -28,7 +28,7 @@ export function OceanWorld({ onExit }: { onExit: () => void }) {
   return (
     <div className="relative">
       {portrait && (
-        <div dir="ltr" className="fixed inset-x-0 top-2 z-50 mx-auto flex w-max max-w-[92vw] items-center gap-2 rounded-full bg-card/95 px-3 py-2 text-sm shadow-lg">
+        <div dir="ltr" className="fixed inset-x-0 bottom-24 z-50 mx-auto flex w-max max-w-[92vw] items-center gap-2 rounded-full bg-card/95 px-3 py-2 text-sm shadow-lg">
           <span>🔄 Turn your phone sideways for a bigger view · لُفّ التِّلِفُون لِلجَنْب</span>
           <button type="button" onClick={bigger} className="shrink-0 rounded-full bg-primary/20 px-3 py-1 font-semibold">⛶ Full screen</button>
         </div>
