@@ -163,7 +163,7 @@ function ArrowBtn({ label, icon, onHold, onRelease }: { label: string; icon: Rea
   );
 }
 
-export function SeekPlay({ scene, onBack }: { scene: SeekScene; onBack: () => void }) {
+export function SeekPlay({ scene, onBack, extra }: { scene: SeekScene; onBack: () => void; /** One more header button, for a world that leads somewhere else. */ extra?: ReactNode }) {
   const saveKey = scene.saveKey ?? KEY;
   const [mode, setMode] = useState<SeekMode>("find");
   const [list, setList] = useState(() => makeChallenges(scene, "find"));
@@ -370,6 +370,7 @@ export function SeekPlay({ scene, onBack }: { scene: SeekScene; onBack: () => vo
           <span className="text-2xl">🔎</span><Volume2 className="h-5 w-5" />
           <span lang={english ? "en" : "ar"} dir={english ? "ltr" : "rtl"} className={`truncate text-base font-bold opacity-70 ${english ? "" : "font-arabic"}`}>{party ? "" : ch?.label}</span>
         </GameButton>
+        {extra}
         {scene.controls === "arrows" && (
           <GameButton tone={arrowsOn ? "sun" : "neutral"} className="h-11 w-11 shrink-0 rounded-full p-0 text-xl" onClick={toggleArrows} aria-label={arrowsOn ? "Hide arrows" : "Show arrows"} aria-pressed={arrowsOn}>🕹️</GameButton>
         )}

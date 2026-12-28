@@ -1106,3 +1106,96 @@
 @media (min-width: 640px) { .mm-teta-img { height: 8.5rem; } }
 @media (min-width: 960px) { .mm-teta-img { height: 10rem; } }
 @media (prefers-reduced-motion: reduce) { .mm-teta-breathe, .mm-teta-hop { animation: none; } }
+
+/* Ocean Explorers */
+.oe-sea {
+  background: linear-gradient(#dff4fa, #b9e3f1 45%, #8fcde4);
+}
+.oe-grab {
+  cursor: grab;
+  -webkit-touch-callout: none;
+  user-select: none;
+}
+.oe-sway {
+  animation: oe-sway 5s ease-in-out infinite;
+}
+@keyframes oe-sway {
+  0%,
+  100% {
+    transform: translateY(-1.5%) rotate(-1.6deg);
+  }
+  50% {
+    transform: translateY(1.5%) rotate(1.6deg);
+  }
+}
+.oe-bob {
+  animation: oe-bob 6s ease-in-out infinite;
+}
+@keyframes oe-bob {
+  0%,
+  100% {
+    transform: translateY(-4%);
+  }
+  50% {
+    transform: translateY(4%);
+  }
+}
+/* Slow and small, so a child can follow the animal with a tap. */
+.oe-drift {
+  animation: oe-drift 16s ease-in-out infinite;
+}
+@keyframes oe-drift {
+  0%,
+  100% {
+    transform: translate(-9%, -5%);
+  }
+  25% {
+    transform: translate(3%, 5%);
+  }
+  50% {
+    transform: translate(9%, 0);
+  }
+  75% {
+    transform: translate(1%, -6%);
+  }
+}
+.oe-new {
+  filter: drop-shadow(0 0 7px rgb(255 255 255 / 0.9));
+}
+.oe-twinkle {
+  translate: -50% -50%;
+  animation: oe-twinkle 2.4s ease-in-out infinite;
+}
+@keyframes oe-twinkle {
+  0%,
+  100% {
+    opacity: 0.35;
+    transform: scale(0.8);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.25);
+  }
+}
+.oe-glow {
+  box-shadow:
+    0 0 0 5px var(--primary),
+    0 0 26px 8px rgb(255 201 48 / 0.75);
+  animation: oe-glow 1.4s ease-in-out infinite;
+}
+@keyframes oe-glow {
+  50% {
+    box-shadow:
+      0 0 0 8px var(--primary),
+      0 0 34px 14px rgb(255 201 48 / 0.85);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .oe-sway,
+  .oe-bob,
+  .oe-drift,
+  .oe-twinkle,
+  .oe-glow {
+    animation: none;
+  }
+}

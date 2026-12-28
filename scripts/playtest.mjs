@@ -120,6 +120,36 @@ const TILES = ".mm-cell > button:not(.mm-hear)";
   await ctx.close();
 }
 
+// 5. Ocean Explorers: opens from Ocean World, a tapped animal is saved, and a mystery can be solved.
+{
+  const { ctx, page, errors } = await fresh("talal");
+  await openHome(page);
+  await page.getByRole("button", { name: "Play Ocean World" }).click();
+  await page.getByRole("button", { name: "Open Ocean Explorers" }).click();
+  await page.getByRole("button", { name: "Explore Habitats" }).click();
+  await page.getByRole("button", { name: /^Coral Reef/ }).click();
+  // The animals drift on purpose, so do not wait for them to hold still.
+  await page.getByRole("button", { name: "Meet this animal" }).first().click({ force: true });
+  await page.getByRole("button", { name: "Close" }).click();
+  const found = await page.evaluate(
+    () => JSON.parse(localStorage.getItem("ocean-explorers-v1") ?? "{}").found?.length ?? 0,
+  );
+  await page.getByRole("button", { name: "Back" }).click();
+  await page.getByRole("button", { name: "Back" }).click();
+  await page.getByRole("button", { name: "Ocean Mysteries" }).click();
+  await page.getByRole("button", { name: "Who Am I?" }).click();
+  const choices = page.locator("main section button.select-none");
+  const next = page.getByRole("button", { name: "Next" });
+  for (let i = 0; i < 3 && !(await next.count()); i++) {
+    await choices.nth(i).click();
+    await page.waitForTimeout(200);
+  }
+  const ok = found === 1 && (await next.count()) === 1 && errors.length === 0;
+  log(ok, "ocean explorers: meet an animal, solve a mystery", errors[0] ?? "");
+  if (!ok) problems.push("ocean explorers");
+  await ctx.close();
+}
+
 await browser.close();
 console.log(problems.length ? `\n${problems.length} problem(s)` : "\nAll checks passed");
 process.exit(problems.length ? 1 : 0);

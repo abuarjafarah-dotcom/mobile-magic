@@ -71,3 +71,8 @@
 - [x] Star jar on home: 15 stars → free Star Shop surprise
 - [x] Teta guide on home (greets once per visit with recorded lines, tap to hear more, points at Today); Teta cheers in every party; name praise ("Bravo ya Hamad")
 - [x] Rewards in Science labs, every Kitchen dish, Golden Bead discoveries, Finish the Ayah, surah memorization, Math quiz answers
+
+- [x] Ocean Explorers: 16 animals with sourced facts, 5 habitats, encyclopedia, 9 data-driven games, two levels, per-child progress
+- [ ] Ocean Explorers: swim sheets for the 8 reef animals (still pictures sway until then)
+- [ ] Ocean Explorers: painted open-ocean and estuary scenes (now adapted from the reef painting), food-chain pictures instead of emoji
+- [ ] Ocean Explorers: recorded Arabic and English voice
