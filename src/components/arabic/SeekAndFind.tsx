@@ -141,7 +141,7 @@ function SeaLayer({ s, id, puff, wiggle, clock, frozenAt }: { s: Sea; id: string
     <div ref={box} className="pointer-events-none absolute" style={{ width: `${s.w}%`, aspectRatio: String(s.aspect), transform: "translate(-50%, -50%)" }}>
       {/* While the squirt plays it replaces the body, so the creature is never drawn twice. */}
       {puff && s.squirt && DRIFT ? (
-        <div className="sea-squirt absolute inset-0" style={{ backgroundImage: `url(${s.squirt})` }} />
+        <div className="sea-squirt absolute left-1/2 top-0 h-full -translate-x-1/2" style={{ backgroundImage: `url(${s.squirt})`, aspectRatio: String(s.squirtAspect ?? s.aspect) }} />
       ) : (
         <div className={`h-full w-full ${wiggle ? "sea-wiggle" : ""}`}>
           <div className={`h-full w-full ${motion}`}>

@@ -38,6 +38,8 @@ export type Box = { x: number; y: number; w: number; h: number }; // % of the im
 export type Sea = {
   src: string; frames: number; aspect: number; x: number; y: number; w: number;
   anim: "swim" | "float" | "still"; squirt?: string; ink?: string;
+  /** Width ÷ height of one squirt frame: wider than the body, to leave room for the ink. */
+  squirtAspect?: number;
   /** Calm wander around (x, y): ax/ay are the drift in % of the scene, period is seconds per lap. */
   move?: { ax: number; ay: number; period: number; phase: number } | undefined;
 };
@@ -187,7 +189,7 @@ const OCEAN_LIST: SeekObject[] = [
   sea("octopus-camo", "أُخْطُبُوط مُخْتَبِي", "Hidden octopus", ["brown"], ["sea", "ink"], 3,
     { src: octopusCamo, frames: 1, aspect: 1.1, x: 9, y: 46, w: 13, anim: "float", ink: inkCloud }),
   sea("squid", "حُبَّار", "Squid", ["pink"], ["sea", "ink"], 2,
-    { src: squidSwim, frames: 4, aspect: 0.705, x: 45, y: 40, w: 12, anim: "swim", squirt: squidSquirt }),
+    { src: squidSwim, frames: 4, aspect: 0.705, x: 45, y: 40, w: 12, anim: "swim", squirt: squidSquirt, squirtAspect: 0.895 }),
   sea("crab", "سَرَطَان", "Crab", ["red"], ["sea"], 1,
     { src: crabImg, frames: 1, aspect: 1.36, x: 36, y: 86, w: 12, anim: "float" }),
   sea("turtle", "سُلَحْفَاة", "Turtle", ["green"], ["sea"], 2,

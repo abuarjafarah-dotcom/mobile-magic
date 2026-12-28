@@ -120,12 +120,11 @@ const TILES = ".mm-cell > button:not(.mm-hear)";
   await ctx.close();
 }
 
-// 5. Ocean Explorers: opens from Ocean World, a tapped animal is saved, and a mystery can be solved.
+// 5. Ocean Explorers: opens from its home card, a tapped animal is saved, and a mystery can be solved.
 {
   const { ctx, page, errors } = await fresh("talal");
   await openHome(page);
-  await page.getByRole("button", { name: "Play Ocean World" }).click();
-  await page.getByRole("button", { name: "Open Ocean Explorers" }).click();
+  await page.getByRole("button", { name: "Play Ocean Explorers" }).click();
   await page.getByRole("button", { name: "Explore Habitats" }).click();
   await page.getByRole("button", { name: /^Coral Reef/ }).click();
   // The animals drift on purpose, so do not wait for them to hold still.
@@ -144,8 +143,13 @@ const TILES = ".mm-cell > button:not(.mm-hear)";
     await choices.nth(i).click();
     await page.waitForTimeout(200);
   }
-  const ok = found === 1 && (await next.count()) === 1 && errors.length === 0;
-  log(ok, "ocean explorers: meet an animal, solve a mystery", errors[0] ?? "");
+  const solved = (await next.count()) === 1;
+  // Back out to the home page, not to another game's menu.
+  for (let i = 0; i < 3; i++) await page.getByRole("button", { name: "Back" }).first().click();
+  await page.waitForTimeout(500);
+  const home = await page.getByRole("button", { name: "Play Ocean Explorers" }).count();
+  const ok = found === 1 && solved && home === 1 && errors.length === 0;
+  log(ok, "ocean explorers: meet an animal, solve a mystery, come home", errors[0] ?? "");
   if (!ok) problems.push("ocean explorers");
   await ctx.close();
 }

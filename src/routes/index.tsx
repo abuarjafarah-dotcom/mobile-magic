@@ -68,6 +68,9 @@ const ChessWorld = lazyReload(() =>
 const SeekAndFind = lazyReload(() =>
   import("@/components/arabic/SeekAndFind").then((m) => ({ default: m.SeekAndFind })),
 );
+const OceanExplorers = lazyReload(() =>
+  import("@/components/ocean/explorers/OceanExplorers").then((m) => ({ default: m.OceanExplorers })),
+);
 const OceanWorld = lazyReload(() =>
   import("@/components/ocean/OceanWorld").then((m) => ({ default: m.OceanWorld })),
 );
@@ -203,7 +206,7 @@ import hamadAsset from "@/assets/hamad.jpg.asset.json";
 import talalAsset from "@/assets/talal.jpg.asset.json";
 import yousefAsset from "@/assets/yousef.jpg.asset.json";
 import mosqueIcon from "@/assets/salah/mosque-icon.webp";
-import oceanReef from "@/assets/seek-ocean/ocean-reef.webp";
+import explorersArt from "@/assets/ocean-explorers/feature.webp";
 import goldenBeadIcon from "@/assets/golden-workshop/unit-bead.webp";
 import hamadIdle from "@/assets/kitchen/cast/hamad-idle.png";
 import talalIdle from "@/assets/kitchen/cast/talal-idle.png";
@@ -281,6 +284,7 @@ type Screen =
   | "golden"
   | "play"
   | "ocean"
+  | "explorers"
   | "noorani"
   | "kalam"
   | "hbl"
@@ -640,6 +644,10 @@ function MathAdventure() {
             unlockVoice();
             setScreen("ocean");
           }}
+          onStartExplorers={() => {
+            unlockVoice();
+            setScreen("explorers");
+          }}
           onStartHbl={() => setScreen("hbl")}
           onStartShop={() => setScreen("shop")}
           onStartLibrary={() => setScreen("library")}
@@ -844,7 +852,12 @@ function MathAdventure() {
       )}
       {screen === "ocean" && (
         <Suspense fallback={null}>
-          <OceanWorld onExit={goHome} />
+          <OceanWorld onExit={() => setScreen("picker")} />
+        </Suspense>
+      )}
+      {screen === "explorers" && (
+        <Suspense fallback={<div className="oe-sea min-h-dvh" />}>
+          <OceanExplorers onExit={() => setScreen("picker")} />
         </Suspense>
       )}
       {screen === "noorani" && (
@@ -991,6 +1004,7 @@ function GamePicker({
   onStartWs,
   onStartPlay,
   onStartOcean,
+  onStartExplorers,
   onStartHbl,
   onStartShop,
   onStartLibrary,
@@ -1004,6 +1018,7 @@ function GamePicker({
   onStartWs: () => void;
   onStartPlay: () => void;
   onStartOcean: () => void;
+  onStartExplorers: () => void;
   onStartHbl: () => void;
   onStartShop: () => void;
   stats: Stats;
@@ -1062,15 +1077,15 @@ function GamePicker({
           <p className="mm-kicker">Learn with Hamad &amp; Talal</p>
           <h1 className="mm-wordmark">Choose an adventure</h1>
           <FamilyStrip className="mm-family mt-3" />
-          <button type="button" className="mm-feature" onClick={() => { markStep("pick"); onStartOcean(); }} aria-label="Play Ocean World">
+          <button type="button" className="mm-feature" onClick={() => { markStep("pick"); onStartExplorers(); }} aria-label="Play Ocean Explorers">
             <span className="mm-feature-art">
-              <img src={oceanReef} alt="" className="h-full w-full object-cover" />
+              <img src={explorersArt} alt="" className="h-full w-full object-cover" />
               <span className="mm-sticker">Featured</span>
             </span>
             <span className="mm-feature-meta">
-              <b>Ocean World</b>
+              <b>Ocean Explorers</b>
               <span>
-                <span lang="ar" className="font-arabic">عالم البحار</span> · Swim &amp; find · Play now
+                <span lang="ar" className="font-arabic">مستكشفو عالم البحار</span> · Explore &amp; discover · Play now
               </span>
             </span>
           </button>
