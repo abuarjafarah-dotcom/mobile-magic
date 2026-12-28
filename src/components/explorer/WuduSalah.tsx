@@ -780,7 +780,12 @@ export function WuduSalah({ play, done, onComplete }: Props) {
     setDoneIds((d) => (d.includes(id) ? d : [...d, id]));
   };
   useEffect(() => () => stopVoice(), []);
+  // Not on opening: that would push the Back button off the top.
+  const shown = useRef(`${activity}-${won}`);
   useEffect(() => {
+    const now = `${activity}-${won}`;
+    if (shown.current === now) return;
+    shown.current = now;
     topRef.current?.scrollIntoView({ block: "start" });
   }, [activity, won]);
 

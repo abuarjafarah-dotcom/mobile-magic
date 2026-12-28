@@ -63,9 +63,32 @@ const TILES = ".mm-cell > button:not(.mm-hear)";
     await t.page.locator(TILES).nth(i).click();
     await t.page.waitForTimeout(1800);
     const stillHome = await t.page.locator("#mm-games").count();
-    const ok = !stillHome && t.errors.length === 0;
-    log(ok, `tile: ${names[i]}`, t.errors[0] ?? (stillHome ? "stayed on home" : ""));
-    if (!ok) problems.push(`tile ${names[i]}: ${t.errors[0] ?? "stayed on home"}`);
+    // Its way out is on screen, nothing covers it, and it leads home.
+    const back = t.page
+      .getByRole("button", { name: /back|exit|^home$|^games$|all games|ر[ُ]?جوع/i })
+      .first();
+    const reachable =
+      (await back.count()) > 0 &&
+      (await back.evaluate((el) => {
+        const r = el.getBoundingClientRect();
+        return el.contains(
+          document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2),
+        );
+      }));
+    if (reachable) await back.click();
+    await t.page.waitForTimeout(500);
+    const cameBack = reachable && (await t.page.locator("#mm-games").count()) === 1;
+    const why =
+      t.errors[0] ??
+      (stillHome
+        ? "stayed on home"
+        : !reachable
+          ? "back button missing or covered"
+          : !cameBack
+            ? "back did not lead home"
+            : "");
+    log(!why, `tile: ${names[i]}`, why);
+    if (why) problems.push(`tile ${names[i]}: ${why}`);
     await t.ctx.close();
   }
 }

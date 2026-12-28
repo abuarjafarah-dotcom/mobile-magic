@@ -440,6 +440,17 @@ function MathAdventure() {
   const [screen, setScreen] = useState<Screen>("picker");
   const { ready: childReady, child: activeChild } = useActiveChild();
   const settingsReturnRef = useRef<Screen>("picker");
+  // Where the open game was started: the home page, or a subject's menu. Its Back button returns there.
+  const openedFrom = useRef<"picker" | "home">("home");
+  const lastScreen = useRef<Screen>("picker");
+  useEffect(() => {
+    const was = lastScreen.current;
+    lastScreen.current = screen;
+    if (screen === was) return;
+    if ((was === "picker" || was === "home") && screen !== "parent") openedFrom.current = was;
+    // Open every game at its top, where its Back button is.
+    if (screen !== "picker") window.scrollTo(0, 0);
+  }, [screen]);
   const [geoLesson, setGeoLesson] = useState<GeoLesson | null>(null);
   const [homeTab, setHomeTab] = useState<ActivityTab>("multiplication");
   const [mode, setMode] = useState<GameMode>("multiplication");
@@ -570,7 +581,7 @@ function MathAdventure() {
 
   const goHome = () => {
     if (screen === "game" || screen === "reward") setHomeTab(mode);
-    setScreen("home");
+    setScreen(openedFrom.current);
   };
 
   const openCategory = (tab: ActivityTab) => {
@@ -605,8 +616,9 @@ function MathAdventure() {
     <main className="min-h-dvh text-foreground">
       <PlayLimit child={activeChild} paused={screen === "parent"} />
       <RewardLayer child={activeChild} onStars={addBonusStars} />
-      {screen !== "parent" && (
-        <div className="fixed right-[max(1rem,env(safe-area-inset-right))] top-[max(1rem,env(safe-area-inset-top))] z-30">
+      {/* Home page only: inside a game it would sit on top of the game's own buttons. */}
+      {screen === "picker" && (
+        <div className="absolute right-[max(1rem,env(safe-area-inset-right))] top-[max(1rem,env(safe-area-inset-top))] z-30">
           <GameButton
             tone="neutral"
             className="grid h-12 w-12 place-items-center rounded-full p-0"
@@ -852,12 +864,12 @@ function MathAdventure() {
       )}
       {screen === "ocean" && (
         <Suspense fallback={null}>
-          <OceanWorld onExit={() => setScreen("picker")} />
+          <OceanWorld onExit={goHome} />
         </Suspense>
       )}
       {screen === "explorers" && (
         <Suspense fallback={<div className="oe-sea min-h-dvh" />}>
-          <OceanExplorers onExit={() => setScreen("picker")} />
+          <OceanExplorers onExit={goHome} />
         </Suspense>
       )}
       {screen === "noorani" && (
