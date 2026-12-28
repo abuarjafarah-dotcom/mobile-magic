@@ -517,13 +517,19 @@ const REEF: Animal[] = [
     diet: { text: "Crabs, lobsters and clams", icons: "🦀🦞🐚" },
     features: ["A soft body", "Arms covered in suckers", "Skin that changes color"],
     adaptations: [
+      {
+        job: "escape",
+        icon: "💨",
+        has: "dark ink it can squirt",
+        helps: "make a dark cloud and swim away",
+      },
       { job: "hide", icon: "🎨", has: "skin that changes color", helps: "blend in with the rocks" },
       { job: "hold", icon: "🐙", has: "arms covered in suckers", helps: "grab and hold on tight" },
     ],
-    hello: "I'm the octopus. I can change color to hide!",
+    hello: "I'm the octopus. I squirt ink to get away!",
     wow: "It has three hearts, and it can learn to open a jar.",
     depth: { zone: "sunlight", text: "It usually lives above 650 feet." },
-    shortClues: ["I am very clever.", "I can change color.", "I have suckers on my arms!"],
+    shortClues: ["I am very clever.", "I squirt ink to get away.", "I have suckers on my arms!"],
     clues: {
       body: "I have a soft body, three hearts, and suckers on my arms.",
       food: "I eat crabs, lobsters and clams.",

@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { GameButton } from "@/components/game/GameButton";
 import { ANIMALS, animalById } from "@/data/ocean/animals";
 import type { GameId, HabitatId, Level } from "@/data/ocean/types";
@@ -143,19 +144,24 @@ export function AnimalPage({
       .filter(Boolean)
       .join(" ") || "Each kind of moray eel is a different size.";
   const full = level === "k1";
+  const [puff, setPuff] = useState(0);
   useSay(a.hello, id);
   return (
     <Shell title={a.en} ar={a.ar} onBack={onBack} wide>
       <div className="mt-3 grid gap-3 lg:grid-cols-2">
         <button
           type="button"
-          onClick={() => void say(a.hello)}
+          onClick={() => {
+            setPuff((n) => n + 1);
+            void say(a.hello);
+          }}
           aria-label={`Hear: ${a.hello}`}
           className="relative grid min-h-52 place-items-center overflow-hidden rounded-3xl border-[3px] border-[var(--ink)] bg-gradient-to-b from-[#D5F1FA] to-[#7CC6E2] p-4 sm:min-h-72"
         >
           <AnimalSprite
             id={a.id}
             state="swim"
+            puff={puff}
             width={
               a.id === "seahorse"
                 ? "7rem"

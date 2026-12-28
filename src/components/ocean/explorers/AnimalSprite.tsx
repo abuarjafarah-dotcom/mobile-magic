@@ -6,6 +6,10 @@ import { cn } from "@/lib/utils";
 
 /** Milliseconds per frame at speed 1. */
 const PACE = { swim: 230, idle: 520 } as const;
+/** How long an ink squirt lasts, in milliseconds. */
+export const INK_MS = 1700;
+export const squirts = (id: string) =>
+  Boolean(ANIMAL_ART[id]?.ink.length || ANIMAL_ART[id]?.cloud) && !stillPlease();
 const stillPlease = () =>
   typeof window !== "undefined" &&
   (isCalm() || Boolean(window.matchMedia?.("(prefers-reduced-motion: reduce)").matches));
@@ -20,6 +24,7 @@ export function AnimalSprite({
   state = "idle",
   speed = 1,
   paused = false,
+  puff = 0,
   flip = false,
   width,
   x,
@@ -32,6 +37,8 @@ export function AnimalSprite({
   state?: "swim" | "idle" | "still";
   speed?: number;
   paused?: boolean;
+  /** Raise this number to make an octopus or squid squirt ink once. */
+  puff?: number;
   /** Pictures face right; flip to face left. */
   flip?: boolean;
   width?: number | string;
@@ -78,7 +85,25 @@ export function AnimalSprite({
     return () => window.clearInterval(t);
   }, [moving, frames.length, state, speed]);
 
+  // One squirt per new `puff`; -1 means not squirting.
+  const [ink, setInk] = useState(-1);
+  useEffect(() => {
+    if (!puff || !squirts(id)) return undefined;
+    setInk(0);
+    const step = window.setInterval(() => setInk((i) => Math.min(3, i + 1)), INK_MS / 4);
+    const end = window.setTimeout(() => {
+      window.clearInterval(step);
+      setInk(-1);
+    }, INK_MS);
+    return () => {
+      window.clearInterval(step);
+      window.clearTimeout(end);
+      setInk(-1);
+    };
+  }, [puff, id]);
+
   if (!art) return null;
+  const squirting = ink >= 0;
   const animated = frames.length > 1;
   const placed = x !== undefined && y !== undefined;
   return (
@@ -101,6 +126,21 @@ export function AnimalSprite({
         className="absolute inset-0 block"
         style={flip ? { transform: "scaleX(-1)" } : undefined}
       >
+        {squirting && art.cloud && (
+          <img key={puff} src={art.cloud} alt="" className="oe-ink absolute max-w-none" />
+        )}
+        {/* The ink pictures are wider than the animal, so they keep its height and spill sideways.
+            They stay mounted, hidden, so the first squirt never blinks. */}
+        {art.ink.map((src, i) => (
+          <img
+            key={src}
+            src={src}
+            alt=""
+            draggable={false}
+            className="absolute left-1/2 top-0 h-full max-w-none -translate-x-1/2"
+            style={{ aspectRatio: String(art.inkAspect), opacity: squirting && i === ink ? 1 : 0 }}
+          />
+        ))}
         {animated ? (
           frames.map((src, i) => (
             <img
@@ -111,7 +151,9 @@ export function AnimalSprite({
               decoding="async"
               onError={() => setBroken(true)}
               className="absolute inset-0 h-full w-full object-contain"
-              style={{ opacity: i === frame % frames.length ? 1 : 0 }}
+              style={{
+                opacity: i === frame % frames.length && !(squirting && art.ink.length) ? 1 : 0,
+              }}
             />
           ))
         ) : (

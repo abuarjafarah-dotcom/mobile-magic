@@ -1199,3 +1199,24 @@
     animation: none;
   }
 }
+/* Ink puffs out from under the octopus and fades. */
+.oe-ink {
+  left: 50%;
+  top: 70%;
+  width: 190%;
+  animation: oe-ink 1.7s ease-out forwards;
+}
+@keyframes oe-ink {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.2);
+  }
+  22%,
+  60% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(1.25);
+  }
+}

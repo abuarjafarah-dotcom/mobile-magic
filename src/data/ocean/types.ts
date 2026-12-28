@@ -34,7 +34,8 @@ export type Job =
   | "hold"
   | "talk"
   | "dive"
-  | "turn";
+  | "turn"
+  | "escape";
 
 export type Adaptation = {
   job: Job;

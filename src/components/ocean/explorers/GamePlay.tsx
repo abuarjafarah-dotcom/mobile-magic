@@ -189,8 +189,17 @@ function Pic({ o, big, live }: { o: Option; big?: boolean; live?: boolean }) {
         {o.icon}
       </span>
     );
-  const w = o.animal === "seahorse" ? "34%" : tall(o.animal) ? "62%" : "96%";
-  return <AnimalSprite id={o.animal} state={live ? "swim" : "idle"} speed={0.8} alt="" width={w} />;
+  const w = (ANIMAL_ART[o.animal]?.stillAspect ?? 1) < 0.8 ? "34%" : tall(o.animal) ? "62%" : "96%";
+  return (
+    <AnimalSprite
+      id={o.animal}
+      state={live ? "swim" : "idle"}
+      puff={live ? 1 : 0}
+      speed={0.8}
+      alt=""
+      width={w}
+    />
+  );
 }
 const card =
   "relative touch-manipulation select-none rounded-3xl border-[3px] border-[var(--ink)] bg-card p-2 shadow-[0_5px_0_var(--ink)] transition-[opacity,transform] active:translate-y-1 active:shadow-none";

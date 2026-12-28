@@ -10,7 +10,7 @@ import { sfx } from "@/lib/explorerSfx";
 import { habitatState, type OceanProgress } from "@/lib/oceanProgress";
 import { sparkle } from "@/lib/rewards";
 import { cn } from "@/lib/utils";
-import { AnimalSprite } from "./AnimalSprite";
+import { AnimalSprite, INK_MS, squirts } from "./AnimalSprite";
 import { Guide, Shell, say, useSay } from "./shared";
 
 export function HabitatPicker({
@@ -116,6 +116,17 @@ export function HabitatScene({
   const scene = h.scenes[sceneAt]!;
   const [met, setMet] = useState<{ animal: string } | { secret: Secret } | null>(null);
   const [opened, setOpened] = useState<string | null>(null);
+  const [puffs, setPuffs] = useState<Record<string, number>>({});
+  const later = useRef<number>(undefined);
+  useEffect(() => () => window.clearTimeout(later.current), []);
+  /** An octopus or squid squirts first; its card waits until the ink clears. */
+  const reveal = (art: string | undefined, card: { animal: string } | { secret: Secret }) => {
+    window.clearTimeout(later.current);
+    if (!art || !squirts(art)) return setMet(card);
+    sfx("water");
+    setPuffs((p) => ({ ...p, [art]: (p[art] ?? 0) + 1 }));
+    later.current = window.setTimeout(() => setMet(card), INK_MS);
+  };
   const scroller = useRef<HTMLDivElement>(null);
   const finds = habitatFinds(h);
   const found = finds.filter((x) => progress.found.includes(x)).length;
@@ -199,12 +210,24 @@ export function HabitatScene({
               type="button"
               aria-label={progress.found.includes(s.id) ? s.en : "Something to discover"}
               onClick={(e) => {
-                setMet({ secret: s });
+                reveal(s.art, { secret: s });
                 meet(s.id, s.say, e.currentTarget);
               }}
               className="absolute -translate-x-1/2 -translate-y-1/2 touch-manipulation rounded-[2rem]"
               style={{ left: `${s.x}%`, top: `${s.y}%`, width: `${s.w}%`, height: `${s.h}%` }}
             >
+              {s.art && (
+                <span className="oe-drift grid h-full w-full place-items-center">
+                  <AnimalSprite
+                    id={s.art}
+                    state="swim"
+                    speed={0.7}
+                    puff={puffs[s.art] ?? 0}
+                    alt=""
+                    className="h-full"
+                  />
+                </span>
+              )}
               {ring(s.id) && (
                 <span className="oe-twinkle absolute left-1/2 top-1/2 text-2xl" aria-hidden="true">
                   ✨
@@ -218,7 +241,7 @@ export function HabitatScene({
               type="button"
               aria-label={progress.found.includes(a.id) ? animalById(a.id).en : "Meet this animal"}
               onClick={(e) => {
-                setMet({ animal: a.id });
+                reveal(a.id, { animal: a.id });
                 meet(a.id, animalById(a.id).hello, e.currentTarget);
               }}
               className="absolute -translate-x-1/2 -translate-y-1/2 touch-manipulation"
@@ -235,6 +258,7 @@ export function HabitatScene({
                     state={a.calm ? "idle" : "swim"}
                     flip={a.flip ?? false}
                     speed={0.8}
+                    puff={puffs[a.id] ?? 0}
                     alt=""
                     className={cn("w-full", ring(a.id) && "oe-new")}
                   />
@@ -271,12 +295,7 @@ export function HabitatScene({
             {"animal" in met ? (
               <>
                 <div className="mx-auto grid h-44 place-items-center [@media(max-height:500px)]:h-28">
-                  <AnimalSprite
-                    id={met.animal}
-                    state="swim"
-                    className="max-h-full"
-                    width={wide(met.animal)}
-                  />
+                  <Tappable id={met.animal} />
                 </div>
                 <h2 className="font-display text-2xl font-bold">{animalById(met.animal).en}</h2>
                 <p lang="ar" dir="rtl" className="font-arabic text-xl font-bold">
@@ -293,9 +312,15 @@ export function HabitatScene({
               </>
             ) : (
               <>
-                <div className="text-7xl leading-tight" aria-hidden="true">
-                  {met.secret.icon}
-                </div>
+                {met.secret.art ? (
+                  <div className="mx-auto grid h-44 place-items-center [@media(max-height:500px)]:h-28">
+                    <Tappable id={met.secret.art} />
+                  </div>
+                ) : (
+                  <div className="text-7xl leading-tight" aria-hidden="true">
+                    {met.secret.icon}
+                  </div>
+                )}
                 <h2 className="font-display text-2xl font-bold">{met.secret.en}</h2>
                 <Line text={met.secret.say} />
               </>
@@ -312,12 +337,36 @@ export function HabitatScene({
   );
 }
 
+/** On its card an inky animal squirts again whenever it is tapped. */
+function Tappable({ id }: { id: string }) {
+  const [puff, setPuff] = useState(0);
+  const sprite = (
+    <AnimalSprite id={id} state="swim" className="max-h-full" width={wide(id)} puff={puff} alt="" />
+  );
+  if (!squirts(id)) return sprite;
+  return (
+    <button
+      type="button"
+      aria-label="Squirt ink"
+      onClick={() => {
+        sfx("water");
+        setPuff((n) => n + 1);
+      }}
+      className="touch-manipulation"
+    >
+      {sprite}
+    </button>
+  );
+}
+
 const wide = (id: string) =>
-  ["seahorse"].includes(id)
-    ? "5.5rem"
-    : ["octopus", "jellyfish", "sea-star"].includes(id)
-      ? "10.5rem"
-      : "15rem";
+  id === "squid"
+    ? "7.4rem"
+    : ["seahorse"].includes(id)
+      ? "5.5rem"
+      : ["octopus", "jellyfish", "sea-star"].includes(id)
+        ? "10.5rem"
+        : "15rem";
 function Line({ text }: { text: string }) {
   return (
     <button

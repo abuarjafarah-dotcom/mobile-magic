@@ -2,7 +2,15 @@
 import type { Crew, HabitatId, Level, RegionId, Source, ZoneId } from "./types";
 
 export type Spot = { x: number; y: number; w: number }; // % of the picture, centre-based
-export type Secret = Spot & { id: string; h: number; en: string; icon: string; say: string };
+/** `art` names a moving picture in art.ts, for a secret that swims. */
+export type Secret = Spot & {
+  art?: string;
+  id: string;
+  h: number;
+  en: string;
+  icon: string;
+  say: string;
+};
 export type Scene = {
   /** File name in src/assets/ocean-explorers/habitats */
   art: string;
@@ -85,13 +93,14 @@ export const HABITATS: Habitat[] = [
         secrets: [
           {
             id: "squid",
-            x: 65.5,
-            y: 47,
-            w: 17,
-            h: 24,
+            art: "squid",
+            x: 64,
+            y: 43,
+            w: 13,
+            h: 33,
             en: "Squid",
             icon: "🦑",
-            say: "A squid! Sperm whales dive down here to eat squid.",
+            say: "A squid! It squirts ink to get away. Sperm whales dive down here to eat squid.",
           },
           {
             id: "vent",
@@ -495,7 +504,7 @@ export const CHAINS: Chain[] = [
     links: [
       { ...DRIFTERS, eats: "Tiny drifting animals float in the sea.", extra: true },
       { ...SMALL, eats: "Small fish find tiny food." },
-      { id: "squid", en: "Squid", icon: "🦑", eats: "Squid catch small fish." },
+      { id: "squid", en: "Squid", animal: "squid", eats: "Squid catch small fish." },
       last("sperm-whale", "Sperm whale", "The sperm whale dives deep to eat the squid!"),
     ],
   },
