@@ -151,7 +151,7 @@ const TILES = ".mm-cell > button:not(.mm-hear)";
   await page.getByRole("button", { name: "Play Ocean Explorers" }).click();
   await page.getByRole("region", { name: "Ocean Dive" }).waitFor();
   // The animals drift and may be off screen, so send the tap straight to one.
-  const shot = (n) => (process.env.SHOTS ? page.screenshot({ path: `shots/${n}.png` }) : null);
+  const shot = (n) => (process.env.SHOTS ? page.screenshot({ path: `shots/${n}.jpg`, type: "jpeg", quality: 45 }) : null);
   await page.waitForTimeout(1500);
   await shot("1-dive");
   await page.getByRole("button", { name: "Meet this animal" }).first().dispatchEvent("click");

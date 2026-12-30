@@ -23,11 +23,9 @@ jobs:
           bun run dev --host 127.0.0.1 --port 4173 > dev.log 2>&1 &
           npx wait-on -t 90000 http-get://127.0.0.1:4173/
       - run: mkdir -p shots && SHOTS=1 node scripts/playtest.mjs
-      - uses: actions/upload-artifact@v4
+      - name: Print screenshots
         if: always()
-        with:
-          name: shots
-          path: shots/
+        run: for f in shots/*; do echo "SHOT $f $(base64 -w0 "$f")"; done
       - name: Server log on failure
         if: failure()
         run: tail -n 60 dev.log
