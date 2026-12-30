@@ -134,7 +134,7 @@ export function OceanDive({
   const shut = PANELS[openCount];
   const openRight = openCount * PW;
   const worldW = openRight + (shut ? PW * PEEK : 0);
-  const subW = Math.min(150, Math.max(92, box.w * 0.2));
+  const subW = Math.min(150, Math.max(80, Math.min(box.w * 0.2, H * 0.26)));
   const subH = subW * 0.62;
 
   const [sub, setSub] = useState({ x: PW * 0.5, y: H * 0.45, left: false });
@@ -751,20 +751,20 @@ export function OceanDive({
       {/* The animal's picture buttons. Every one speaks; the words are only for grown-ups. */}
       {animal && (
         <div className="animate-pop-in absolute inset-x-0 bottom-0 z-20 px-2 pb-[max(.6rem,env(safe-area-inset-bottom))]">
-          <div className="mx-auto flex max-w-3xl items-center gap-2 rounded-[2rem] border-[3px] border-[var(--ink)] bg-card/95 p-2 shadow-[0_6px_0_var(--ink)]">
+          <div className="relative mx-auto flex max-w-3xl items-center gap-1.5 rounded-[2rem] border-[3px] border-[var(--ink)] bg-card/95 p-2 shadow-[0_6px_0_var(--ink)] sm:gap-2">
             <button
               type="button"
               onClick={() => void say(animal.hello)}
               className="flex min-w-0 shrink-0 flex-col items-center px-1"
               aria-label={`Hear ${animal.en} again`}
             >
-              <AnimalSprite id={animal.id} state="still" alt="" width="3.6rem" />
-              <span className="max-w-[5.5rem] truncate text-[11px] font-black leading-tight">{animal.en}</span>
-              <span lang="ar" className="max-w-[5.5rem] truncate font-arabic text-[11px] font-bold leading-tight">
+              <AnimalSprite id={animal.id} state="still" alt="" className="w-[2.8rem] sm:w-[3.6rem]" />
+              <span className="hidden max-w-[5.5rem] truncate text-[11px] font-black leading-tight sm:block">{animal.en}</span>
+              <span lang="ar" className="hidden max-w-[5.5rem] truncate font-arabic text-[11px] font-bold leading-tight sm:block">
                 {animal.ar}
               </span>
             </button>
-            <div className="flex min-w-0 flex-1 justify-around gap-1 overflow-x-auto">
+            <div className="flex min-w-0 flex-1 justify-around gap-1 overflow-x-auto py-1 pr-4 sm:pr-0">
               <Tool label="What do I eat?" icon={[...animal.diet.icons][0] ?? "🍽️"} badge="🍽️" on={fx?.kind === "eat"} onClick={() => ask("eat")} />
               <Tool label="Where do I live?" icon="🏠" on={card === "home"} onClick={() => ask("home")} />
               <Tool label="My body" icon={animal.adaptations[0]?.icon ?? "🔍"} badge="🔍" on={fx?.kind === "body"} onClick={() => ask("body")} />
@@ -781,7 +781,7 @@ export function OceanDive({
                 setCard(null);
               }}
               aria-label="Close"
-              className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-muted"
+              className="absolute -right-2 -top-4 grid h-10 w-10 place-items-center rounded-full border-[3px] border-[var(--ink)] bg-card sm:static sm:h-11 sm:w-11 sm:shrink-0 sm:border-0 sm:bg-muted"
             >
               <X className="h-5 w-5" />
             </button>
@@ -849,7 +849,7 @@ function Tool({
       aria-label={label}
       aria-pressed={on}
       className={cn(
-        "relative grid h-14 w-14 shrink-0 touch-manipulation place-items-center rounded-full border-[3px] border-[var(--ink)] bg-secondary text-3xl shadow-[0_4px_0_var(--ink)] transition-transform active:translate-y-1 active:shadow-none sm:h-16 sm:w-16 sm:text-4xl",
+        "relative grid h-[2.9rem] w-[2.9rem] shrink-0 touch-manipulation place-items-center rounded-full border-[3px] border-[var(--ink)] bg-secondary text-2xl shadow-[0_4px_0_var(--ink)] transition-transform active:translate-y-1 active:shadow-none sm:h-16 sm:w-16 sm:text-4xl",
         on && "bg-primary scale-110",
       )}
     >
