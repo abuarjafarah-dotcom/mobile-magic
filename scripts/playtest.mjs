@@ -143,21 +143,24 @@ const TILES = ".mm-cell > button:not(.mm-hear)";
   await ctx.close();
 }
 
-// 5. Ocean Explorers: opens from its home card, a tapped animal is saved, and a mystery can be solved.
+// 5. Ocean Explorers: opens on the Ocean Dive, a tapped animal is saved and its picture buttons work,
+// the submarine drives, and a mystery can still be solved from the games hub.
 {
   const { ctx, page, errors } = await fresh("talal");
   await openHome(page);
   await page.getByRole("button", { name: "Play Ocean Explorers" }).click();
-  await page.getByRole("button", { name: "Explore Habitats" }).click();
-  await page.getByRole("button", { name: /^Coral Reef/ }).click();
-  // The animals drift on purpose, so do not wait for them to hold still.
-  await page.getByRole("button", { name: "Meet this animal" }).first().click({ force: true });
+  await page.getByRole("region", { name: "Ocean Dive" }).waitFor();
+  // The animals drift and may be off screen, so send the tap straight to one.
+  await page.getByRole("button", { name: "Meet this animal" }).first().dispatchEvent("click");
+  await page.getByRole("button", { name: "What do I eat?" }).click();
+  await page.getByRole("button", { name: "Where do I live?" }).click();
+  await page.getByRole("button", { name: "Close picture" }).click();
   await page.getByRole("button", { name: "Close" }).click();
+  await page.getByRole("button", { name: "Swim right" }).click();
   const found = await page.evaluate(
     () => JSON.parse(localStorage.getItem("ocean-explorers-v1") ?? "{}").found?.length ?? 0,
   );
-  await page.getByRole("button", { name: "Back" }).click();
-  await page.getByRole("button", { name: "Back" }).click();
+  await page.getByRole("button", { name: "More ocean games" }).click();
   await page.getByRole("button", { name: "Ocean Mysteries" }).click();
   await page.getByRole("button", { name: "Who Am I?" }).click();
   const choices = page.locator("main section button.select-none");
@@ -168,7 +171,7 @@ const TILES = ".mm-cell > button:not(.mm-hear)";
   }
   const solved = (await next.count()) === 1;
   // Back out to the home page, not to another game's menu.
-  for (let i = 0; i < 3; i++) await page.getByRole("button", { name: "Back" }).first().click();
+  for (let i = 0; i < 4; i++) await page.getByRole("button", { name: "Back" }).first().click();
   await page.waitForTimeout(500);
   const home = await page.getByRole("button", { name: "Play Ocean Explorers" }).count();
   const ok = found === 1 && solved && home === 1 && errors.length === 0;

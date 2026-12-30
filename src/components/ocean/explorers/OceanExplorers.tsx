@@ -19,9 +19,11 @@ import { AnimalSprite } from "./AnimalSprite";
 import { AnimalPage, Encyclopedia } from "./Encyclopedia";
 import { GamePlay } from "./GamePlay";
 import { HabitatPicker, HabitatScene } from "./Habitats";
+import { OceanDive } from "./OceanDive";
 import { Guide, Shell, hush, useSay } from "./shared";
 
 type View =
+  | { at: "dive" }
   | { at: "hub" }
   | { at: "habitats" }
   | { at: "scene"; id: HabitatId }
@@ -30,11 +32,14 @@ type View =
   | { at: "games"; area: "mysteries" | "missions" }
   | { at: "play"; game: GameId; crew: Crew; from: View };
 
-/** Ocean Explorers · مستكشفو عالم البحار: opens from Ocean World and keeps its own progress per child. */
+/**
+ * Ocean Explorers · مستكشفو عالم البحار: opens on the Ocean Dive (drive a submarine, tap to meet animals,
+ * picture buttons that speak). The hub with habitats, the encyclopedia and the games is one tap away.
+ */
 export function OceanExplorers({ onExit }: { onExit: () => void }) {
   const { ready, child } = useActiveChild();
   const level = levelFor(child);
-  const [view, setView] = useState<View>({ at: "hub" });
+  const [view, setView] = useState<View>({ at: "dive" });
   const [crew, setCrew] = useState<Crew>("whales");
   const [progress, setProgress] = useState<OceanProgress>(loadOcean);
   useEffect(() => hush, []);
@@ -53,6 +58,17 @@ export function OceanExplorers({ onExit }: { onExit: () => void }) {
   if (!ready) return <div className="oe-sea min-h-dvh" />;
 
   switch (view.at) {
+    case "dive":
+      return (
+        <OceanDive
+          child={child}
+          level={level}
+          progress={progress}
+          onFind={(id) => meet([id])}
+          onMore={hub}
+          onExit={onExit}
+        />
+      );
     case "habitats":
       return (
         <HabitatPicker
@@ -124,7 +140,9 @@ export function OceanExplorers({ onExit }: { onExit: () => void }) {
         />
       );
     default:
-      return <Hub progress={progress} child={child} onExit={onExit} onGo={setView} />;
+      return (
+        <Hub progress={progress} child={child} onExit={() => setView({ at: "dive" })} onGo={setView} />
+      );
   }
 }
 
