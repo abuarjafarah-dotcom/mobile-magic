@@ -30,6 +30,10 @@ import { AnimalSprite, INK_MS, squirts } from "./AnimalSprite";
 import { OceanMap, project } from "./OceanMap";
 import { hush, say } from "./shared";
 
+/** Animals are drawn a little smaller than in the habitat scenes, so the submarine reads to scale. */
+const SHRINK = 0.8;
+/** The dive always teaches the full facts, for every child (the family's request). */
+const FACTS: Level = "k1";
 /** How much of a closed habitat peeks out past the last open one. */
 const PEEK = 0.3;
 const SUNNY = new Set(["coral-reef", "open-ocean", "arctic", "rivers"]);
@@ -87,12 +91,15 @@ export const foodLine = (a: Animal, level: Level) =>
   level === "k1" ? a.clues.food : `I eat ${lower(a.diet.text)}.`;
 export const homeLine = (a: Animal, level: Level) =>
   level === "k1"
-    ? `My home is ${lower(a.homeText)}. ${a.clues.home}`
+    ? `My home is ${lower(a.homeText)}. ${a.clues.home}${a.depth ? ` ${a.depth.text}` : ""}`
     : `My home is ${lower(a.homeText)}.`;
 export function bodyLine(a: Animal, n: number) {
   const list = a.adaptations;
   if (!list.length) return `Look at me! ${a.features.join(". ")}.`;
-  const x = list[n % list.length]!;
+  // Each tap shows the next body part; after the last one, the child hears what to look for.
+  const turn = n % (list.length + 1);
+  if (turn === list.length) return `Look closely! ${a.clues.body}`;
+  const x = list[turn]!;
   return `Look! I have ${x.has}. It helps me ${x.helps.replace(/\bits\b/g, "my")}.`;
 }
 
@@ -134,7 +141,7 @@ export function OceanDive({
   const shut = PANELS[openCount];
   const openRight = openCount * PW;
   const worldW = openRight + (shut ? PW * PEEK : 0);
-  const subW = Math.min(150, Math.max(80, Math.min(box.w * 0.2, H * 0.26)));
+  const subW = Math.min(190, Math.max(104, Math.min(box.w * 0.3, H * 0.34)));
   const subH = subW * 0.62;
 
   const [sub, setSub] = useState({ x: PW * 0.5, y: H * 0.45, left: false });
@@ -410,22 +417,22 @@ export function OceanDive({
     switch (kind) {
       case "eat":
         setFx({ kind, n });
-        void say(foodLine(animal, level));
+        void say(foodLine(animal, FACTS));
         break;
       case "body": {
         const i = bodyTurn.current++;
-        const icon = animal.adaptations[i % Math.max(1, animal.adaptations.length)]?.icon ?? "🔍";
+        const icon = animal.adaptations[i % (animal.adaptations.length + 1)]?.icon ?? "🔍";
         setFx({ kind, n, icon });
         void say(bodyLine(animal, i));
         break;
       }
       case "size":
         setFx({ kind, n });
-        void say(sizeLine(animal, level, kid.m) ?? "");
+        void say(sizeLine(animal, FACTS, kid.m) ?? "");
         break;
       case "home":
         setFx({ kind, n });
-        void say(homeLine(animal, level));
+        void say(homeLine(animal, FACTS));
         break;
       case "wow":
         setFx({ kind, n });
@@ -538,10 +545,10 @@ export function OceanDive({
                         aria-label={isNew ? "Meet this animal" : animalById(a.id).en}
                         onClick={(e) => {
                           if (Date.now() - panned.current < 350) return;
-                          choose({ kind: "animal", id: a.id, panel: p.i, x: a.x, y: a.y, w: a.w }, e.currentTarget);
+                          choose({ kind: "animal", id: a.id, panel: p.i, x: a.x, y: a.y, w: a.w * SHRINK }, e.currentTarget);
                         }}
                         className="absolute z-[2] -translate-x-1/2 -translate-y-1/2 touch-manipulation"
-                        style={{ left: `${a.x}%`, top: `${a.y}%`, width: `${a.w}%` }}
+                        style={{ left: `${a.x}%`, top: `${a.y}%`, width: `${a.w * SHRINK}%` }}
                       >
                         <span
                           className={cn("block", a.calm ? "oe-bob" : "oe-drift")}
@@ -813,7 +820,7 @@ export function OceanDive({
                     const p = PANELS.slice(0, openCount).find((x) => x.s.animals.some((y) => y.id === a.id));
                     const spot = p?.s.animals.find((y) => y.id === a.id);
                     setBook(false);
-                    if (p && spot) choose({ kind: "animal", id: a.id, panel: p.i, x: spot.x, y: spot.y, w: spot.w }, e.currentTarget);
+                    if (p && spot) choose({ kind: "animal", id: a.id, panel: p.i, x: spot.x, y: spot.y, w: spot.w * SHRINK }, e.currentTarget);
                     else void say(a.hello);
                   }}
                   className="grid aspect-square place-items-center rounded-2xl bg-muted p-1"
