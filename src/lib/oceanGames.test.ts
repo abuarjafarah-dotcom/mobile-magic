@@ -13,9 +13,9 @@ const seeded = (seed: number) => () => {
 const LEVELS: Level[] = ["prek", "k1"];
 
 describe("animal registry", () => {
-  test("16 animals, each with art, sources, a chain and a home it appears in", () => {
-    expect(ANIMALS.length).toBe(16);
-    expect(new Set(ANIMALS.map((a) => a.id)).size).toBe(16);
+  test("17 animals, each with art, sources, a chain and a home it appears in", () => {
+    expect(ANIMALS.length).toBe(17);
+    expect(new Set(ANIMALS.map((a) => a.id)).size).toBe(17);
     for (const a of ANIMALS) {
       expect((sizes as Record<string, unknown>)[a.id]).toBeDefined();
       expect(a.sources.length).toBeGreaterThan(0);

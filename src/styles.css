@@ -1503,3 +1503,44 @@
     animation: none;
   }
 }
+/* Every animal floats slowly up and down until it gets its own swim frames. */
+.od-float {
+  animation: od-floaty 5s ease-in-out infinite;
+}
+@keyframes od-floaty {
+  50% {
+    transform: translateY(-7%);
+  }
+}
+/* The submarine's headlight sways a little as it swims. */
+.od-beam {
+  transform-box: view-box;
+  transform-origin: 140px 58px;
+  animation: od-beam 2.6s ease-in-out infinite;
+}
+@keyframes od-beam {
+  0%,
+  100% {
+    transform: rotate(-5deg);
+    opacity: 1;
+  }
+  50% {
+    transform: rotate(5deg);
+    opacity: 0.75;
+  }
+}
+.od-lamp {
+  animation: od-lampsway 2.6s ease-in-out infinite;
+}
+@keyframes od-lampsway {
+  50% {
+    translate: 10px -8px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .od-float,
+  .od-beam,
+  .od-lamp {
+    animation: none;
+  }
+}

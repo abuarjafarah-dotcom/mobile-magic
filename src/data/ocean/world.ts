@@ -52,6 +52,7 @@ export const HABITATS: Habitat[] = [
           { id: "stingray", x: 52, y: 88, w: 15 },
           { id: "moray-eel", x: 86, y: 52, w: 14, flip: true, calm: true },
           { id: "sea-star", x: 29, y: 90, w: 8, calm: true },
+          { id: "crab", x: 80, y: 85, w: 9, calm: true },
         ],
         secrets: [
           {
@@ -597,6 +598,15 @@ export const CHAINS: Chain[] = [
       { id: "clam", en: "Clam", icon: "🐚", eats: "Clams filter tiny food from the water." },
       { id: "crab", en: "Crab", icon: "🦀", eats: "Crabs crack open clams." },
       last("octopus", "Octopus", "The octopus eats the crab!"),
+    ],
+  },
+  {
+    id: "crab",
+    crew: "reef",
+    links: [
+      PLANTS,
+      { id: "clam", en: "Clam", icon: "🐚", eats: "Clams filter tiny plants from the water." },
+      last("crab", "Crab", "The crab cracks open the clam!"),
     ],
   },
   {

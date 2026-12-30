@@ -133,11 +133,9 @@ export function OceanDive({
   const H = box.h;
   const PW = (H * 16) / 9;
 
-  // Habitats open in turn, as the family asked: the first closed one only peeks out.
-  const openCount = useMemo(() => {
-    const firstShut = PANELS.findIndex((p) => !habitatState(progress, p.h.id, level).open);
-    return firstShut === -1 ? PANELS.length : firstShut;
-  }, [progress, level]);
+  // Every place is open in the dive (Farah, Dec 30: the whales felt missing behind the locks).
+  // The habitat picker in the hub still opens them in turn.
+  const openCount = useMemo(() => PANELS.length, []);
   const shut = PANELS[openCount];
   const openRight = openCount * PW;
   const worldW = openRight + (shut ? PW * PEEK : 0);
@@ -518,12 +516,14 @@ export function OceanDive({
                         if (Date.now() - panned.current < 350) return;
                         choose({ kind: "secret", secret: s, panel: p.i }, e.currentTarget);
                       }}
-                      className="absolute z-[2] -translate-x-1/2 -translate-y-1/2 touch-manipulation rounded-[2rem]"
+                      className={cn("absolute -translate-x-1/2 -translate-y-1/2 touch-manipulation rounded-[2rem]", s.art ? "z-[3]" : "z-[2]")}
                       style={{ left: `${s.x}%`, top: `${s.y}%`, width: `${s.w}%`, height: `${s.h}%` }}
                     >
                       {s.art && (
                         <span className="oe-drift grid h-full w-full place-items-center">
-                          <AnimalSprite id={s.art} state="swim" speed={0.7} puff={puffs[s.art] ?? 0} alt="" className="h-full" />
+                          <span className="od-float grid h-full place-items-center">
+                            <AnimalSprite id={s.art} state="swim" speed={0.7} puff={puffs[s.art] ?? 0} alt="" className="h-full" />
+                          </span>
                         </span>
                       )}
                       {pick?.kind === "secret" && pick.secret.id === s.id && (
@@ -554,6 +554,7 @@ export function OceanDive({
                           className={cn("block", a.calm ? "oe-bob" : "oe-drift")}
                           style={{ animationDelay: `${-i * 2.3}s` }}
                         >
+                          <span className="od-float block" style={{ animationDelay: `${-i * 1.7}s`, animationDuration: `${5 + (i % 3)}s` }}>
                           <span
                             key={chosen ? wiggle : 0}
                             className={cn("block p-[6%]", chosen && "od-wiggle", chosen && fx?.kind === "eat" && "od-chomp")}
@@ -567,6 +568,7 @@ export function OceanDive({
                               alt=""
                               className={cn("w-full", isNew && "oe-new", chosen && "od-chosen")}
                             />
+                          </span>
                           </span>
                         </span>
                       </button>
@@ -910,7 +912,7 @@ function Submarine({
               <stop offset="1" stopColor="#FFF6B0" stopOpacity="0" />
             </linearGradient>
           </defs>
-          <path d="M140 58 L250 30 L250 90 Z" fill="url(#od-beam)" />
+          <path className="od-beam" d="M140 58 L250 30 L250 90 Z" fill="url(#od-beam)" />
           <rect x="70" y="14" width="30" height="20" rx="7" fill="#FFB020" stroke="#2B2A33" strokeWidth="4" />
           <path d="M84 14 V3 H96" fill="none" stroke="#2B2A33" strokeWidth="4" strokeLinecap="round" />
           <ellipse cx="82" cy="58" rx="62" ry="32" fill="#FFC930" stroke="#2B2A33" strokeWidth="4" />

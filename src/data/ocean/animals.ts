@@ -745,6 +745,45 @@ const REEF: Animal[] = [
     chain: "moray-eel",
     sources: [wiki("Moray_eel")],
   },
+  {
+    id: "crab",
+    en: "Crab",
+    ar: "سلطعون",
+    crew: "reef",
+    home: "coral-reef",
+    alsoIn: ["deep-ocean", "arctic", "rivers"],
+    homeText: "The sea floor, among rocks and reefs",
+    range: "Every ocean, and some rivers and beaches too",
+    regions: ["north-atlantic", "south-atlantic", "north-pacific", "south-pacific", "indian", "arctic", "asia-coasts"],
+    maybeRegions: ["southern", "amazon"],
+    diet: {
+      text: "Almost anything: tiny plants, clams, worms and bits of dead animals",
+      icons: "🐚🪱🌿",
+    },
+    features: ["A hard shell", "Ten legs, and the front two are claws", "Eyes on stalks"],
+    adaptations: [
+      {
+        job: "protect",
+        icon: "🛡️",
+        has: "a hard shell, like armor",
+        helps: "stay safe from animals that want to eat it",
+      },
+      { job: "eat", icon: "✂️", has: "two strong claws", helps: "crack open shells and grab food" },
+      { job: "sense", icon: "👀", has: "eyes on stalks", helps: "look all around" },
+      { job: "breathe", icon: "🫧", has: "gills under its shell", helps: "breathe in the water" },
+    ],
+    hello: "I'm a crab! I walk sideways on my ten legs.",
+    wow: "The biggest crab, the Japanese spider crab, can be about 3.7 meters from one claw tip to the other!",
+    shortClues: ["I walk sideways.", "I have eyes on stalks.", "I have a hard shell and two big claws!"],
+    clues: {
+      body: "I have a hard shell, ten legs and two big claws. My eyes are on stalks.",
+      food: "I eat almost anything I find: tiny plants, clams, worms and bits of dead animals.",
+      home: "Crabs live in every ocean. Some kinds even live in rivers or on land.",
+      habit: "To grow, I wiggle out of my old shell. Then my new, bigger shell gets hard.",
+    },
+    chain: "crab",
+    sources: [wiki("Crab"), wiki("Japanese_spider_crab")],
+  },
 ];
 
 export const ANIMALS: Animal[] = [...WHALES, ...REEF];
