@@ -22,7 +22,12 @@ jobs:
         run: |
           bun run dev --host 127.0.0.1 --port 4173 > dev.log 2>&1 &
           npx wait-on -t 90000 http-get://127.0.0.1:4173/
-      - run: node scripts/playtest.mjs
+      - run: mkdir -p shots && SHOTS=1 node scripts/playtest.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: shots
+          path: shots/
       - name: Server log on failure
         if: failure()
         run: tail -n 60 dev.log

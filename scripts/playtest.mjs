@@ -151,12 +151,32 @@ const TILES = ".mm-cell > button:not(.mm-hear)";
   await page.getByRole("button", { name: "Play Ocean Explorers" }).click();
   await page.getByRole("region", { name: "Ocean Dive" }).waitFor();
   // The animals drift and may be off screen, so send the tap straight to one.
+  const shot = (n) => (process.env.SHOTS ? page.screenshot({ path: `shots/${n}.png` }) : null);
+  await page.waitForTimeout(1500);
+  await shot("1-dive");
   await page.getByRole("button", { name: "Meet this animal" }).first().dispatchEvent("click");
+  await page.waitForTimeout(2600);
+  await shot("2-met");
   await page.getByRole("button", { name: "What do I eat?" }).click();
+  await page.waitForTimeout(700);
+  await shot("3-eat");
+  await page.getByRole("button", { name: "How big am I?" }).click();
+  await page.waitForTimeout(900);
+  await shot("4-size");
   await page.getByRole("button", { name: "Where do I live?" }).click();
+  await page.waitForTimeout(700);
+  await shot("5-home");
   await page.getByRole("button", { name: "Close picture" }).click();
-  await page.getByRole("button", { name: "Close" }).click();
+  await page.getByRole("button", { name: "Close", exact: true }).click();
   await page.getByRole("button", { name: "Swim right" }).click();
+  await page.waitForTimeout(2600);
+  await shot("6-swim");
+  if (process.env.SHOTS) {
+    await page.setViewportSize({ width: 844, height: 390 });
+    await page.waitForTimeout(1200);
+    await shot("7-landscape");
+    await page.setViewportSize({ width: 390, height: 844 });
+  }
   const found = await page.evaluate(
     () => JSON.parse(localStorage.getItem("ocean-explorers-v1") ?? "{}").found?.length ?? 0,
   );

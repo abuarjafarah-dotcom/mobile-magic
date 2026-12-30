@@ -598,7 +598,7 @@ export function OceanDive({
                     type="button"
                     data-od-tap
                     onClick={gate}
-                    aria-label={`${p.h.en} is closed`}
+                    aria-label={`Locked: ${p.h.en}`}
                     className="od-gate absolute inset-y-0 left-0 z-[5] grid touch-manipulation place-items-center"
                     style={{ width: PW * PEEK }}
                   >
