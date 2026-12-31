@@ -150,6 +150,9 @@ const TILES = ".mm-cell > button:not(.mm-hear)";
   await openHome(page);
   await page.getByRole("button", { name: "Play Ocean Explorers" }).click();
   await page.getByRole("region", { name: "Ocean Dive" }).waitFor();
+  // The voice switch flips to Farah's Arabic and back.
+  await page.getByRole("button", { name: "Voice: English. Tap for Arabic" }).click();
+  await page.getByRole("button", { name: "Voice: Arabic. Tap for English" }).click();
   // The animals drift and may be off screen, so send the tap straight to one.
   await page.getByRole("button", { name: "Meet this animal" }).first().dispatchEvent("click");
   await page.getByRole("button", { name: "What do I eat?" }).click();

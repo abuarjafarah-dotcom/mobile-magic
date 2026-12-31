@@ -28,7 +28,7 @@ import { sparkle } from "@/lib/rewards";
 import { cn } from "@/lib/utils";
 import { AnimalSprite, INK_MS, squirts } from "./AnimalSprite";
 import { OceanMap, project } from "./OceanMap";
-import { hush, say } from "./shared";
+import { hush, say, setOceanLang, useOceanLang } from "./shared";
 
 /** Animals are drawn a little smaller than in the habitat scenes, so the submarine reads to scale. */
 const SHRINK = 0.8;
@@ -182,6 +182,7 @@ export function OceanDive({
   const [wiggle, setWiggle] = useState(0);
   const [puffs, setPuffs] = useState<Record<string, number>>({});
   const [book, setBook] = useState(false);
+  const lang = useOceanLang();
   const [hint, setHint] = useState<{ x: number; y: number } | "left" | "right" | null>(null);
   const [opened, setOpened] = useState<string | null>(null);
   const bodyTurn = useRef(0);
@@ -707,6 +708,22 @@ export function OceanDive({
           <ArrowLeft className="h-6 w-6" />
         </GameButton>
         <div className="pointer-events-auto flex gap-2">
+          <GameButton
+            tone="neutral"
+            className="grid h-14 w-14 place-items-center rounded-full p-0 text-xl font-black"
+            onClick={() => {
+              sfx("click");
+              const next = lang === "ar" ? "en" : "ar";
+              setOceanLang(next);
+              void say(next === "ar" ? "Now I speak Arabic!" : "Now I speak English!");
+            }}
+            aria-label={lang === "ar" ? "Voice: Arabic. Tap for English" : "Voice: English. Tap for Arabic"}
+            aria-pressed={lang === "ar"}
+          >
+            <span aria-hidden="true" lang={lang === "ar" ? "ar" : "en"}>
+              {lang === "ar" ? "ع" : "EN"}
+            </span>
+          </GameButton>
           <GameButton
             tone="sun"
             className="flex h-14 items-center gap-1 rounded-full px-3 text-lg"

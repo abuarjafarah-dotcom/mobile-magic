@@ -21,6 +21,7 @@ const STATS_KEY = "math-adventure-progress";
 const SHARED_KEYS = new Set([
   ACTIVE_KEY,
   "voice-enabled-v1",
+  "ocean-voice-lang-v1",
   "learning-language-v1",
   "chess-lang-v1",
   "chunk-reload-at",

@@ -3,6 +3,7 @@ import {
   useEffect,
   useRef,
   useState,
+  useSyncExternalStore,
   type PointerEvent as ReactPointerEvent,
   type ReactNode,
 } from "react";
@@ -15,11 +16,54 @@ import yousefHappy from "@/assets/science/yousef-happy.png";
 import { GameButton } from "@/components/game/GameButton";
 import type { ChildId } from "@/lib/childProfiles";
 import { cn } from "@/lib/utils";
+import { DIVE_AR } from "@/data/ocean/diveArabic";
+import { speakArabic } from "@/lib/arabicVoice";
 import { speak, stopVoice } from "@/lib/voice";
 
-/** English for now, like Ocean World, until there are good Arabic recordings. */
+/** Which voice the ocean game speaks with: English device voice, or Farah's recorded Arabic. */
+export type OceanLang = "en" | "ar";
+const LANG_KEY = "ocean-voice-lang-v1";
+const langListeners = new Set<() => void>();
+export function getOceanLang(): OceanLang {
+  if (typeof window === "undefined") return "en";
+  try {
+    return localStorage.getItem(LANG_KEY) === "ar" ? "ar" : "en";
+  } catch {
+    return "en";
+  }
+}
+export function setOceanLang(lang: OceanLang) {
+  try {
+    localStorage.setItem(LANG_KEY, lang);
+  } catch {
+    /* ignore */
+  }
+  langListeners.forEach((l) => l());
+}
+export function useOceanLang(): OceanLang {
+  return useSyncExternalStore(
+    (fn) => {
+      langListeners.add(fn);
+      return () => void langListeners.delete(fn);
+    },
+    getOceanLang,
+    () => "en",
+  );
+}
+
+/** The Arabic line (and its clip) for an English line, when the dive has one. */
+export function arabicFor(text: string) {
+  const key = text.trim().replace(/^You have met \d+ ocean friends!$/, "Your sticker book! Meet animals to fill it.");
+  return DIVE_AR[key];
+}
+
+/** English device voice, or Farah's Arabic recording when Arabic is on and the line has one. */
 export const say = (text: string) => {
   stopVoice();
+  if (getOceanLang() === "ar") {
+    const line = arabicFor(text);
+    if (line) return speakArabic(line.ar, `/audio/ocean/ar/${line.id}.mp3`);
+  }
   return speak(text, "en");
 };
 export const hush = stopVoice;

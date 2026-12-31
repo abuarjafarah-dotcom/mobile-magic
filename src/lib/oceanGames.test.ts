@@ -115,3 +115,12 @@ test("meeting whales in a game does not skip ahead to the open ocean", () => {
   expect(habitatState(p, "open-ocean", "prek").open).toBe(false);
   expect(habitatState(p, "open-ocean", "prek").found).toBe(2);
 });
+
+describe("Ocean Dive Arabic voice", () => {
+  test("every animal's hello, food line and wow fact has an Arabic line", async () => {
+    const { DIVE_AR } = await import("../data/ocean/diveArabic");
+    for (const a of ANIMALS) {
+      for (const line of [a.hello, a.clues.food, a.wow]) expect(DIVE_AR[line.trim()]?.ar, `${a.id}: ${line}`).toBeTruthy();
+    }
+  });
+});
