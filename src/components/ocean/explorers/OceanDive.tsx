@@ -140,7 +140,7 @@ export function OceanDive({
   const openRight = openCount * PW;
   const worldW = openRight + (shut ? PW * PEEK : 0);
   const subW = Math.min(190, Math.max(104, Math.min(box.w * 0.3, H * 0.34)));
-  const subH = subW * 0.62;
+  const subH = subW / SUB_ASPECT;
 
   const [sub, setSub] = useState({ x: PW * 0.5, y: H * 0.45, left: false });
   const [cam, setCam] = useState(0);
@@ -872,7 +872,20 @@ function Tool({
   );
 }
 
-/** Drawn in code; the child who is playing looks out of the window. */
+// Farah's Gemini submarine, four frames of a spinning propeller.
+const SUB_FRAMES = Object.entries(
+  import.meta.glob<string>("@/assets/ocean-explorers/sub/swim-*.webp", {
+    eager: true,
+    query: "?url",
+    import: "default",
+  }),
+)
+  .sort(([x], [y]) => x.localeCompare(y, "en", { numeric: true }))
+  .map(([, url]) => url);
+/** Width ÷ height of one submarine frame. */
+export const SUB_ASPECT = 512 / 380;
+
+/** The child who is playing looks out of the middle window. */
 function Submarine({
   x,
   y,
@@ -890,6 +903,12 @@ function Submarine({
   ms: number;
   face: string;
 }) {
+  const [frame, setFrame] = useState(0);
+  useEffect(() => {
+    if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return undefined;
+    const t = window.setInterval(() => setFrame((f) => (f + 1) % Math.max(1, SUB_FRAMES.length)), 140);
+    return () => window.clearInterval(t);
+  }, []);
   return (
     <div
       className="pointer-events-none absolute left-0 top-0 z-[5]"
@@ -901,29 +920,34 @@ function Submarine({
       }}
       aria-hidden="true"
     >
-      <div className="od-sub h-full w-full" style={{ transform: left ? "scaleX(-1)" : undefined }}>
-        <svg viewBox="0 0 160 100" className="h-full w-full overflow-visible">
+      <div className="od-sub relative h-full w-full" style={{ transform: left ? "scaleX(-1)" : undefined }}>
+        {/* headlight from the nose */}
+        <svg viewBox="0 0 100 60" className="absolute overflow-visible" style={{ left: "96%", top: "37%", width: "80%", height: "60%" }}>
           <defs>
-            <clipPath id="od-port">
-              <circle cx="92" cy="54" r="19" />
-            </clipPath>
             <linearGradient id="od-beam" x1="0" x2="1">
               <stop offset="0" stopColor="#FFF6B0" stopOpacity=".75" />
               <stop offset="1" stopColor="#FFF6B0" stopOpacity="0" />
             </linearGradient>
           </defs>
-          <path className="od-beam" d="M140 58 L250 30 L250 90 Z" fill="url(#od-beam)" />
-          <rect x="70" y="14" width="30" height="20" rx="7" fill="#FFB020" stroke="#2B2A33" strokeWidth="4" />
-          <path d="M84 14 V3 H96" fill="none" stroke="#2B2A33" strokeWidth="4" strokeLinecap="round" />
-          <ellipse cx="82" cy="58" rx="62" ry="32" fill="#FFC930" stroke="#2B2A33" strokeWidth="4" />
-          <circle cx="92" cy="54" r="21" fill="#BFEAF7" stroke="#2B2A33" strokeWidth="4" />
-          <image href={face} x="73" y="34" width="38" height="70" clipPath="url(#od-port)" preserveAspectRatio="xMidYMin slice" />
-          <circle cx="45" cy="58" r="9" fill="#BFEAF7" stroke="#2B2A33" strokeWidth="3" />
-          <circle cx="140" cy="58" r="6" fill="#FFF6B0" stroke="#2B2A33" strokeWidth="3" />
-          <g className="od-prop">
-            <path d="M20 58 L6 44 M20 58 L6 72" stroke="#2B2A33" strokeWidth="5" strokeLinecap="round" />
-          </g>
+          <path className="od-beam" d="M0 30 L100 4 L100 56 Z" fill="url(#od-beam)" />
         </svg>
+        {SUB_FRAMES.map((src, i) => (
+          <img
+            key={src}
+            src={src}
+            alt=""
+            draggable={false}
+            className="absolute inset-0 h-full w-full object-contain"
+            style={{ opacity: i === frame ? 1 : 0 }}
+          />
+        ))}
+        <span
+          className="absolute overflow-hidden rounded-full bg-[#BFEAF7]"
+          style={{ left: "45.7%", top: "52.6%", width: "14.8%", aspectRatio: "1" }}
+        >
+          <img src={face} alt="" className="absolute left-0 top-0 w-full object-cover object-top" style={{ height: "180%" }} />
+          <span className="absolute inset-0 rounded-full bg-[radial-gradient(circle_at_30%_25%,rgb(255_255_255/.55),transparent_45%)]" />
+        </span>
       </div>
     </div>
   );

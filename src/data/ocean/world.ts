@@ -152,9 +152,10 @@ export const HABITATS: Habitat[] = [
         secrets: [
           {
             id: "beluga",
+            art: "beluga",
             x: 40.5,
             y: 47.5,
-            w: 16,
+            w: 22,
             h: 13,
             en: "Belugas",
             icon: "🐋",

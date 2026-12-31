@@ -1515,7 +1515,7 @@
 /* The submarine's headlight sways a little as it swims. */
 .od-beam {
   transform-box: view-box;
-  transform-origin: 140px 58px;
+  transform-origin: 0px 30px;
   animation: od-beam 2.6s ease-in-out infinite;
 }
 @keyframes od-beam {
