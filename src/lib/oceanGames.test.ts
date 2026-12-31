@@ -123,4 +123,10 @@ describe("Ocean Dive Arabic voice", () => {
       for (const line of [a.hello, a.clues.food, a.wow]) expect(DIVE_AR[line.trim()]?.ar, `${a.id}: ${line}`).toBeTruthy();
     }
   });
+  test("every Arabic line has its recorded clip", async () => {
+    const { DIVE_AR } = await import("../data/ocean/diveArabic");
+    const { existsSync } = await import("node:fs");
+    for (const { id } of Object.values(DIVE_AR))
+      expect(existsSync(new URL(`../../public/audio/ocean/ar/${id}.mp3`, import.meta.url)), id).toBe(true);
+  });
 });
