@@ -74,7 +74,7 @@ export const KALAM_LEVELS: KalamLevel[] = [
       { id: "mama", ar: "ماما", tr: "mama", en: "mom", pic: "👩" },
       { id: "teta", ar: "تيتا", tr: "teta", en: "grandma", pic: "👵" },
       { id: "jiddo", ar: "جدو", tr: "jiddo", en: "grandpa", pic: "👴" },
-      { id: "akhi", ar: "أخي", tr: "akhi", en: "my brother", pic: "🧑" },
+      { id: "akhi", ar: "خيّي", tr: "khayyi", en: "my brother", pic: "🧑" },
       { id: "okhti", ar: "أختي", tr: "okhti", en: "my sister", pic: "👧" },
     ],
   },
@@ -136,7 +136,7 @@ export const KALAM_LEVELS: KalamLevel[] = [
         pic: "👕",
         lines: [
           {
-            say: "أهلاً! هل يمكنني مساعدتك؟",
+            say: "أهلاً! كيف بقدر أساعدك؟",
             en: "Hello! Can I help you?",
             choices: [
               { ar: "أيوه، بدي قميص أزرق", en: "Yes, I want a blue shirt", next: 1 },
@@ -151,7 +151,7 @@ export const KALAM_LEVELS: KalamLevel[] = [
               { ar: "كبير", en: "Large", next: 3 },
             ],
           },
-          { say: "ماشي، يومك سعيد!", en: "Okay, have a nice day!", end: true },
+          { say: "ماشي، نهارك سعيد!", en: "Okay, have a nice day!", end: true },
           { say: "تفضل! أهلاً فيك. شكراً!", en: "Here you go! Thank you!", end: true },
         ],
       },

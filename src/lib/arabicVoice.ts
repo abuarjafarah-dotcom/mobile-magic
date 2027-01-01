@@ -1,5 +1,6 @@
 import { arabicWorldAudio } from "@/data/arabicWorldAudio";
 import { phraseClipFor } from "@/lib/phraseVoice";
+import { kalamClipFor } from "@/data/kalamAudio";
 
 let currentAudio: HTMLAudioElement | null = null;
 let requestId = 0;
@@ -102,10 +103,11 @@ export function speakArabic(text: string, preferredUrl?: string): Promise<void> 
       } else end();
     };
 
-    // A game-specific clip wins; then Farah's shared phrase library; then the Arabic World clips.
+    // A game-specific clip wins; then Farah's shared phrase library; then Kalam Yalla's clips; then the Arabic World clips.
     // (Lovable-hosted clips work on Vercel: vite.config.ts points them at the published Lovable site.)
     const mappedUrl =
       phraseClipFor(text) ??
+      kalamClipFor(text) ??
       audioKeyVariants(text)
         .map((key) => arabicWorldAudio[key])
         .find(Boolean);
