@@ -34,10 +34,20 @@ export function setVoiceOn(on: boolean) {
 
 const FEMALE =
   /female|woman|samantha|karen|victoria|zira|susan|serena|tessa|moira|fiona|allison|ava|lana|laila|mariam|hoda|salma|zeina|amira|google us english/i;
+/** Higher-quality device voices (iPhone "Premium"/"Enhanced", Edge "Natural", Chrome "Google"). */
+const SMOOTH = /premium|enhanced|natural|neural|google us english/i;
 function englishVoice() {
   const vs = window.speechSynthesis?.getVoices() ?? [];
   const en = vs.filter((v) => v.lang.toLowerCase().startsWith("en"));
-  return en.find((v) => FEMALE.test(v.name)) ?? en[0];
+  const us = (v: SpeechSynthesisVoice) => v.lang.toLowerCase().replace("_", "-") === "en-us";
+  return (
+    en.find((v) => SMOOTH.test(v.name) && FEMALE.test(v.name) && us(v)) ??
+    en.find((v) => SMOOTH.test(v.name) && FEMALE.test(v.name)) ??
+    en.find((v) => SMOOTH.test(v.name)) ??
+    en.find((v) => FEMALE.test(v.name) && us(v)) ??
+    en.find((v) => FEMALE.test(v.name)) ??
+    en[0]
+  );
 }
 
 export function stopVoice() {
@@ -69,8 +79,8 @@ export function speakEnglish(raw: string): Promise<void> {
     }
     const u = new SpeechSynthesisUtterance(text);
     u.lang = "en-US";
-    u.rate = 0.9;
-    u.pitch = 1.1;
+    u.rate = 0.92;
+    u.pitch = 1;
     const v = englishVoice();
     if (v) u.voice = v;
     let done = false;
