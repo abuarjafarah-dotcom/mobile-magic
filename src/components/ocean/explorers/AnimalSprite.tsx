@@ -10,9 +10,8 @@ const PACE = { swim: 230, idle: 520 } as const;
 export const INK_MS = 1700;
 export const squirts = (id: string) =>
   Boolean(ANIMAL_ART[id]?.ink.length || ANIMAL_ART[id]?.cloud) && !stillPlease();
-const stillPlease = () =>
-  typeof window !== "undefined" &&
-  (isCalm() || Boolean(window.matchMedia?.("(prefers-reduced-motion: reduce)").matches));
+/** Ocean Explorers moves unless the family turned on Calm mode (the phone's Reduce Motion doesn't still it). */
+const stillPlease = () => typeof window !== "undefined" && isCalm();
 
 /**
  * One animal, on its own transparent background, sized by its container or `width`.

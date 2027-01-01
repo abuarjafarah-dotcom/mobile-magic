@@ -14,8 +14,8 @@ const noise = /Failed to load resource|ERR_|net::|fonts\.g|Download the React De
 
 const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined });
 
-async function fresh(child = "hamad", stars = 20) {
-  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } });
+async function fresh(child = "hamad", stars = 20, opts = {}) {
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, ...opts });
   await ctx.addInitScript(
     ([c, s]) => {
       if (!localStorage.getItem("mm-active-child")) localStorage.setItem("mm-active-child", c);
@@ -140,6 +140,25 @@ const TILES = ".mm-cell > button:not(.mm-hear)";
   const ok = moved && errors.length === 0;
   log(ok, "neighborhood: character walks", errors[0] ?? (moved ? "" : "did not move"));
   if (!ok) problems.push("neighborhood walk");
+  await ctx.close();
+}
+
+// 4b. The Ocean Dive keeps moving when the phone has Reduce Motion on (Farah's iPhone, Jan 1).
+{
+  const { ctx, page, errors } = await fresh("hamad", 20, { reducedMotion: "reduce" });
+  await openHome(page);
+  await page.getByRole("button", { name: "Play Ocean Explorers" }).click();
+  await page.getByRole("region", { name: "Ocean Dive" }).waitFor();
+  await page.waitForTimeout(600);
+  const moving = await page.evaluate(() =>
+    [...document.querySelectorAll(".od-float, .od-bubbles span")].some((el) => {
+      const cs = getComputedStyle(el);
+      return cs.animationName !== "none" && parseFloat(cs.animationDuration) > 0.1;
+    }),
+  );
+  const ok = moving && errors.length === 0;
+  log(ok, "ocean dive: moves with Reduce Motion on", errors[0] ?? (moving ? "" : "everything still"));
+  if (!ok) problems.push("ocean dive motion");
   await ctx.close();
 }
 

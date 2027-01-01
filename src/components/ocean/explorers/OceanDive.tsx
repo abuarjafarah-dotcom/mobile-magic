@@ -25,6 +25,7 @@ import { sfx } from "@/lib/explorerSfx";
 import { hasCall, playCall } from "@/lib/oceanCalls";
 import { habitatState, type OceanProgress } from "@/lib/oceanProgress";
 import { sparkle } from "@/lib/rewards";
+import { isCalm } from "@/lib/familySettings";
 import { cn } from "@/lib/utils";
 import { AnimalSprite, INK_MS, squirts } from "./AnimalSprite";
 import { OceanMap, project } from "./OceanMap";
@@ -455,7 +456,7 @@ export function OceanDive({
       : null;
 
   return (
-    <section dir="ltr" className="od-stage fixed inset-0 z-30 overflow-hidden" aria-label="Ocean Dive">
+    <section dir="ltr" className="od-stage oe-motion fixed inset-0 z-30 overflow-hidden" aria-label="Ocean Dive">
       <h1 className="sr-only">Ocean Explorers</h1>
       <div
         ref={stage}
@@ -922,7 +923,7 @@ function Submarine({
 }) {
   const [frame, setFrame] = useState(0);
   useEffect(() => {
-    if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return undefined;
+    if (isCalm()) return undefined;
     const t = window.setInterval(() => setFrame((f) => (f + 1) % Math.max(1, SUB_FRAMES.length)), 140);
     return () => window.clearInterval(t);
   }, []);

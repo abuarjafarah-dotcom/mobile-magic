@@ -508,10 +508,12 @@
   transform-origin: bottom center;
 }
 
+/* The phone's Reduce Motion setting stills the app, except inside the Ocean Dive (.oe-motion),
+   which Farah wants moving; the family's Calm mode (data-calm) still stills everything. */
 @media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
+  *:not(.oe-motion, .oe-motion *),
+  *:not(.oe-motion, .oe-motion *)::before,
+  *:not(.oe-motion, .oe-motion *)::after {
     scroll-behavior: auto !important;
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
@@ -1191,11 +1193,11 @@
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .oe-sway,
-  .oe-bob,
-  .oe-drift,
-  .oe-twinkle,
-  .oe-glow {
+  .oe-sway:not(.oe-motion *),
+  .oe-bob:not(.oe-motion *),
+  .oe-drift:not(.oe-motion *),
+  .oe-twinkle:not(.oe-motion *),
+  .oe-glow:not(.oe-motion *) {
     animation: none;
   }
 }
@@ -1489,17 +1491,17 @@
   filter: brightness(0) opacity(0.35);
 }
 @media (prefers-reduced-motion: reduce) {
-  .od-sub,
-  .od-prop,
-  .od-rays,
-  .od-caustics,
-  .od-bubbles span,
-  .od-school,
-  .od-school i,
-  .od-glowdot,
-  .od-finger,
-  .od-wiggle,
-  .od-chomp {
+  .od-sub:not(.oe-motion *),
+  .od-prop:not(.oe-motion *),
+  .od-rays:not(.oe-motion *),
+  .od-caustics:not(.oe-motion *),
+  .od-bubbles span:not(.oe-motion *),
+  .od-school:not(.oe-motion *),
+  .od-school i:not(.oe-motion *),
+  .od-glowdot:not(.oe-motion *),
+  .od-finger:not(.oe-motion *),
+  .od-wiggle:not(.oe-motion *),
+  .od-chomp:not(.oe-motion *) {
     animation: none;
   }
 }
@@ -1538,9 +1540,9 @@
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .od-float,
-  .od-beam,
-  .od-lamp {
+  .od-float:not(.oe-motion *),
+  .od-beam:not(.oe-motion *),
+  .od-lamp:not(.oe-motion *) {
     animation: none;
   }
 }
