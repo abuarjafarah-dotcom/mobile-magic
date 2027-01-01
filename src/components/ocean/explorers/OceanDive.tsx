@@ -556,7 +556,7 @@ export function OceanDive({
                           className={cn("block", a.calm ? "oe-bob" : "oe-drift")}
                           style={{ animationDelay: `${-i * 2.3}s` }}
                         >
-                          <span className="od-float block" style={{ animationDelay: `${-i * 1.7}s`, animationDuration: `${5 + (i % 3)}s` }}>
+                          <span className="od-float block" style={{ animationDelay: `${-i * 1.7}s`, animationDuration: `${9 + (i % 3) * 1.5}s` }}>
                           <span
                             key={chosen ? wiggle : 0}
                             className={cn("block p-[6%]", chosen && "od-wiggle", chosen && fx?.kind === "eat" && "od-chomp")}
@@ -689,7 +689,7 @@ export function OceanDive({
         </div>
         <div className="od-bubbles pointer-events-none absolute inset-0 z-[8]" aria-hidden="true">
           {BUBBLES.map((b, k) => (
-            <span key={k} style={{ left: `${b[0]}%`, width: b[1], height: b[1], animationDelay: `${-b[2]}s`, animationDuration: `${b[3]}s` }} />
+            <span key={k} style={{ left: `${b[0]}%`, width: b[1], height: b[1], animationDelay: `${-b[2] * 1.8}s`, animationDuration: `${b[3] * 1.8}s` }} />
           ))}
         </div>
         <div className="od-caustics pointer-events-none absolute inset-x-0 top-0 h-1/3" aria-hidden="true" />
@@ -924,7 +924,7 @@ function Submarine({
   const [frame, setFrame] = useState(0);
   useEffect(() => {
     if (isCalm()) return undefined;
-    const t = window.setInterval(() => setFrame((f) => (f + 1) % Math.max(1, SUB_FRAMES.length)), 140);
+    const t = window.setInterval(() => setFrame((f) => (f + 1) % Math.max(1, SUB_FRAMES.length)), 240);
     return () => window.clearInterval(t);
   }, []);
   return (

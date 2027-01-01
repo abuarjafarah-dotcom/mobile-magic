@@ -194,7 +194,7 @@ const TILES = ".mm-cell > button:not(.mm-hear)";
   }
   const solved = (await next.count()) === 1;
   // Back out to the home page, not to another game's menu.
-  for (let i = 0; i < 4; i++) await page.getByRole("button", { name: "Back" }).first().click();
+  for (let i = 0; i < 4; i++) await page.getByRole("button", { name: "Back", exact: true }).first().click();
   await page.waitForTimeout(500);
   const home = await page.getByRole("button", { name: "Play Ocean Explorers" }).count();
   const ok = found === 1 && solved && home === 1 && errors.length === 0;

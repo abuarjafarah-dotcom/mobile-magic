@@ -1206,7 +1206,7 @@
   left: 50%;
   top: 70%;
   width: 190%;
-  animation: oe-ink 1.7s ease-out forwards;
+  animation: oe-ink 2.4s ease-out forwards;
 }
 @keyframes oe-ink {
   0% {
@@ -1505,13 +1505,30 @@
     animation: none;
   }
 }
+/* Farah, Jan 1: "Slower animation less stimulating". Inside the dive every loop runs
+   slower and softer than the shared game defaults. */
+.oe-motion .oe-sway { animation-duration: 8s; }
+.oe-motion .oe-bob { animation-duration: 10s; }
+.oe-motion .oe-drift { animation-duration: 28s; }
+.oe-motion .oe-twinkle { animation-duration: 5s; }
+.oe-motion .oe-glow { animation-duration: 3.2s; }
+.oe-motion .od-sub { animation-duration: 6s; }
+.oe-motion .od-prop { animation-duration: 1.4s; }
+.oe-motion .od-rays { animation-duration: 18s; }
+.oe-motion .od-caustics { animation-duration: 14s; }
+.oe-motion .od-school { animation-duration: 60s; }
+.oe-motion .od-school i { animation-duration: 1.6s; }
+.oe-motion .od-glowdot { animation-duration: 6s; }
+.oe-motion .od-finger { animation-duration: 2s; }
+.oe-motion .od-beam,
+.oe-motion .od-lamp { animation-duration: 5s; }
 /* Every animal floats slowly up and down until it gets its own swim frames. */
 .od-float {
   animation: od-floaty 5s ease-in-out infinite;
 }
 @keyframes od-floaty {
   50% {
-    transform: translateY(-7%);
+    transform: translateY(-4%);
   }
 }
 /* The submarine's headlight sways a little as it swims. */

@@ -5,9 +5,9 @@ import { isCalm } from "@/lib/familySettings";
 import { cn } from "@/lib/utils";
 
 /** Milliseconds per frame at speed 1. */
-const PACE = { swim: 230, idle: 520 } as const;
+const PACE = { swim: 380, idle: 820 } as const;
 /** How long an ink squirt lasts, in milliseconds. */
-export const INK_MS = 1700;
+export const INK_MS = 2400;
 export const squirts = (id: string) =>
   Boolean(ANIMAL_ART[id]?.ink.length || ANIMAL_ART[id]?.cloud) && !stillPlease();
 /** Ocean Explorers moves unless the family turned on Calm mode (the phone's Reduce Motion doesn't still it). */
@@ -162,7 +162,7 @@ export function AnimalSprite({
             draggable={false}
             decoding="async"
             className={cn("absolute inset-0 h-full w-full object-contain", moving && "oe-sway")}
-            style={{ animationDuration: `${(state === "swim" ? 3.2 : 5) / speed}s` }}
+            style={{ animationDuration: `${(state === "swim" ? 5 : 8) / speed}s` }}
           />
         )}
       </span>
